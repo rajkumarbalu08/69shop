@@ -92,6 +92,37 @@ canvas{display:block;width:100%;height:auto;cursor:default}
 .st.meeting{color:var(--say)}.st.kicked{color:var(--bad)}.st.desk{color:var(--ok)}
 .foot{color:var(--soft);font-size:13px;max-width:90ch}
 
+/* command deck */
+.left{display:grid;gap:16px;min-width:0}
+.deck{background:var(--panel);border:1px solid var(--line);padding:18px;display:grid;gap:14px}
+.deck h2{font-size:1.25rem}
+.dk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 24px}
+.dk-block{display:grid;gap:8px;align-content:start;min-width:0}
+.dk-block>label,.dk-label{font:500 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.tg{border:1px solid var(--line);background:var(--panel-2);padding:5px 11px;cursor:pointer;border-radius:999px;font-size:13px}
+.tg:hover{border-color:var(--screen)}
+.tg[aria-pressed="true"]{background:var(--screen);border-color:var(--screen);color:#06121A;font-weight:600}
+.tg[disabled]{opacity:.35;cursor:not-allowed}
+.tg.team{border-style:dashed}
+.deck input[type=text],.deck select{background:var(--panel-2);border:1px solid var(--line);padding:9px 10px;width:100%;border-radius:2px;color:var(--text)}
+.dk-go{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px}
+.dk-go span{color:var(--soft);font-size:13.5px}
+.btn.primary{background:var(--say);border-color:var(--say);color:#1A0A06;font-weight:700;padding:10px 20px}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.seg{display:flex;border:1px solid var(--line);width:max-content;max-width:100%}
+.seg button{background:transparent;border:0;padding:7px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel-2);color:var(--screen);font-weight:600}
+.live-ctl{display:grid;grid-template-columns:minmax(200px,1fr) auto;gap:8px;align-items:center}
+.live-ctl .row2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.live-ctl .row2 select{width:auto;min-width:170px}
+.note2{color:var(--soft);font-size:13px;margin:0}
+.note2.bad{color:var(--bad)}
+.note2.ok{color:var(--ok)}
+.card .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.card .acts button{border:1px solid var(--line);background:var(--panel-2);padding:4px 10px;color:var(--text);font:500 12px var(--font-body);cursor:pointer;border-radius:2px}
+.card .acts button:hover{border-color:var(--screen)}
 @media (max-width:1060px){.grid{grid-template-columns:1fr}.side{max-height:none}.tx{max-height:520px}}
 @media (max-width:520px){.card{position:static;width:auto;margin:10px}}
 @media (prefers-reduced-motion:reduce){.chip.live i,.row.new{animation:none}}
@@ -107,11 +138,13 @@ canvas{display:block;width:100%;height:auto;cursor:default}
   </header>
 
   <section class="grid">
-    <div class="stage">
+    <div class="left"><div class="stage">
       <div class="scroll"><div class="inner">
         <canvas id="c" width="1640" height="900" aria-label="Isometric view of the studio: nine rooms, a hallway and eleven people at work"></canvas>
       </div></div>
       <div class="card" id="card" hidden></div>
+    </div>
+    <section class="deck" id="deck" aria-label="Call a meeting"></section>
     </div>
 
     <aside class="side" aria-label="Meeting transcript">
@@ -387,6 +420,14 @@ function drawBubble(a,t){
   G.font='600 11px "DM Mono",monospace';G.fillStyle='#FF7A5C';G.fillText(a.n.toUpperCase(),x+12,y+18);
   G.font=font;G.fillStyle='#E4EDF0';lines.forEach(function(l,i){G.fillText(l,x+12,y+36+i*lh)})}
 
+function drawOwnerBubble(t){
+  if(!S.ownerSay||S.ownerSay.until<=t*1000||!S.activeRoom||!MEETS[S.activeRoom])return;
+  var d=MEETS[S.activeRoom].table,cx=d.t==='c'?d.cx:d.x+d.w/2,cy=d.t==='c'?d.cy:d.y+d.d/2,p=P(cx,cy,34);
+  var font='500 13px "Instrument Sans",sans-serif',lines=wrapText(S.ownerSay.text,250,font);if(lines.length>5){lines=lines.slice(0,5);lines[4]=lines[4].replace(/\s*\S*$/,'')+'…'}
+  var lh=17,w=270,h=lines.length*lh+34,x=clamp(p[0]-w/2,8,CW-w-8),y=Math.max(8,p[1]-h-10);
+  G.fillStyle='rgba(9,16,21,.95)';G.strokeStyle='#FFB454';G.lineWidth=1.5;G.beginPath();G.rect(x,y,w,h);G.fill();G.stroke();
+  G.font='600 11px "DM Mono",monospace';G.fillStyle='#FFB454';G.fillText('YOU',x+12,y+18);G.font=font;G.fillStyle='#E4EDF0';lines.forEach(function(l,i){G.fillText(l,x+12,y+36+i*lh)})}
+
 /* ================= movement & routing ================= */
 var DOORIN={N:8.2,S:11.8},MEETIN={N:8.2,S:12.4};
 function ringPts(a0,a1){var d=a1-a0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;var steps=Math.max(1,Math.round(Math.abs(d)/(Math.PI/6))),o=[];
@@ -426,7 +467,7 @@ function stepAgent(a,dt){
   if(a.fading){a.alpha=Math.max(0,a.alpha-dt*.8);if(a.alpha<=0){a.hidden=true;a.fading=false}}}
 
 /* ================= meetings: state, events, playback ================= */
-var S={meetings:[],sel:null,events:[],evUnsub:null,evFirst:true,queue:[],playing:false,replayTimer:null,db:null,followLive:true,selAgent:null,dls:null,activeRoom:null};
+var S={canEdit:false,sample:null,room:null,ownerSay:null,meetings:[],sel:null,events:[],evUnsub:null,evFirst:true,queue:[],playing:false,replayTimer:null,db:null,followLive:true,selAgent:null,dls:null,activeRoom:null};
 function meetingById(id){return S.meetings.filter(function(m){return m.id===id})[0]||null}
 
 function sendHome(a,instant){
@@ -452,7 +493,7 @@ function kickAgent(id,instant){
 
 function addRow(ev,animate){
   var tx=$('#tx');var row;
-  if(ev.type==='say'){row=el('div','row say'+(animate?' new':''));var ag=A[ev.agent];
+  if(ev.type==='say'){row=el('div','row say'+(animate?' new':''));var ag=A[ev.agent]||(ev.agent==='owner'?{n:'You',c:'#E4EDF0'}:null);
     row.appendChild(el('span','ts',hhmmss(ev.t)));var w=el('b','who',ag?ag.n:ev.agent);w.style.setProperty('--c',ag?ag.c:'#E4EDF0');row.appendChild(w);row.appendChild(el('p',null,ev.text))}
   else if(ev.type==='kick'){row=el('div','row kick'+(animate?' new':''));var k=A[ev.agent];row.appendChild(el('span','ts',hhmmss(ev.t)));row.appendChild(el('b','who','Removed: '+(k?k.n:ev.agent)));row.appendChild(el('p',null,ev.text||'No response within the time limit.'))}
   else if(ev.type==='summary'){row=el('div','row sum');row.appendChild(el('b',null,ev.text||'Summary'));
@@ -463,7 +504,8 @@ function addRow(ev,animate){
 
 function applyEvent(ev,animate){
   var nowMs=performance.now();
-  if(ev.type==='say'){var a=A[ev.agent];if(a&&a.state!=='kicked'){var dur=clamp(2200+String(ev.text||'').length*32,2600,10000);
+  if(ev.type==='say'&&ev.agent==='owner'){S.ownerSay={text:ev.text,until:nowMs+(animate?clamp(2200+String(ev.text||'').length*32,2600,9000):6000)}}
+  else if(ev.type==='say'){var a=A[ev.agent];if(a&&a.state!=='kicked'){var dur=clamp(2200+String(ev.text||'').length*32,2600,10000);
       AG.forEach(function(o){if(o!==a){o.sayUntil=0}});a.say=ev.text;a.sayUntil=(nowMs+(animate?dur:6000));a.lastSaid=ev.text}}
   else if(ev.type==='kick'){kickAgent(ev.agent,!animate)}
   else if(ev.type==='end'){if(animate)setTimeout(function(){endScene()},1500)}
@@ -540,6 +582,12 @@ function renderCard(){
   c.hidden=false;c.textContent='';c.appendChild(el('h3',null,a.n));c.appendChild(el('div','role',a.r));
   c.appendChild(el('div','role',ROOMS[a.room].n+' · '+(a.state==='meeting'?'in a meeting':a.badge==='removed'?'removed from the last meeting':'at their desk')));
   if(a.lastSaid)c.appendChild(el('div','lastsaid','“'+a.lastSaid.slice(0,220)+(a.lastSaid.length>220?'…':'')+'”'));
+  if(S.canEdit){var acts=el('div','acts');
+    var mk=function(label,fn){var x=el('button',null,label);x.type='button';x.addEventListener('click',fn);acts.appendChild(x)};
+    if(!R.running){mk('Call a 1:1',function(){C.who={};C.who[a.id]=true;C.room='auto';C.topic='One to one with '+a.n+': ';syncDeck();focusTopic()});
+      mk('Ask a question',function(){C.who={};C.who[a.id]=true;C.room='auto';C.topic='Question for '+a.n+': ';syncDeck();focusTopic()})}
+    else if(a.state==='meeting'){mk('Remove from meeting',function(){removePerson(a.id)})}
+    c.appendChild(acts)}
   var b=el('button',null,'Close');b.type='button';b.addEventListener('click',function(){S.selAgent=null;refreshUI()});c.appendChild(b)}
 function renderSelect(){
   var sel=$('#mSel');sel.textContent='';
@@ -580,7 +628,7 @@ function frame(ts){
     if(S.activeRoom){var r=ROOMS[S.activeRoom];var p=r.side==='N'?P(r.x+r.w-1.2,0.05,54):P(r.x+r.w-1.2,11.05,40);var pulse=.5+.5*Math.sin(t*4);
       ctx.fillStyle='rgba(255,84,104,'+(.55+.45*pulse)+')';ctx.beginPath();ctx.arc(p[0],p[1]-6,6,0,Math.PI*2);ctx.fill();
       ctx.font='600 10px "DM Mono",monospace';ctx.fillStyle='#FFB9A6';ctx.fillText('LIVE',p[0]+10,p[1]-2)}
-    AG.forEach(function(a){drawBubble(a,t)});
+    AG.forEach(function(a){drawBubble(a,t)});drawOwnerBubble(t);
   }catch(e){if(!errOnce){errOnce=true;console.error('studio frame error',e)}}
   requestAnimationFrame(frame)}
 
@@ -631,12 +679,179 @@ setInterval(function(){
   a.onArrive=function(){setTimeout(function(){if(!S.activeRoom&&a.state==='desk')sendHome(a,false)},3500)}
 },22000);
 
+
+/* ================= command deck: call meetings ================= */
+var R={running:false,ctl:null,stop:false,seq:0,mid:null,order:[],cfg:null,inbox:[],extra:0};
+var ALLIDS=AG.map(function(a){return a.id});
+var TEAMS=[['Everyone',ALLIDS],['Leadership',['derek','mark']],['Design',['diana','kai']],['Engineering',['ethan','priya']],['QA and Release',['tess','bruno','dax']],['Content and SEO',['sofia','blake']]];
+var PRESETS=[
+ {n:'Daily standup',who:ALLIDS,room:'stand',topic:'Daily standup: what moved since yesterday, what is stuck, and what needs the owner.',limit:60},
+ {n:'Scope review',who:['derek','mark','diana','ethan','priya','tess'],room:'board',topic:'Scope review: is anything threatening 23 Dec, and what should we cut?',limit:90},
+ {n:'Design review',who:['diana','kai','ethan','sofia','derek','tess'],room:'review',topic:'Design review: what looks wrong or slow on the latest preview, and what is the fix?',limit:90},
+ {n:'Go or no-go',who:['derek','mark','tess','dax','priya','bruno'],room:'war',topic:'Go or no-go for launch: state your evidence and your vote.',limit:90}];
+var CAP={stand:11,board:8,review:6,war:6};
+var C={who:{},room:'auto',topic:'',limit:90,mode:'quick'};
+var BRIEF='Project: 69Shop.in, a curated brands-only marketplace for India. Launch is 23 Dec 2026. Facts as of 6 Dec 2026: a Coming Soon page is live; the new site is being built on a separate branch. Design is a Swiss Grid base, Atelier style for brand pages, a 3D showroom only for hero moments, light-only. Launch categories: Clothing, Footwear, Beauty and Grooming, Home and Living, Electronics. All new data lives only in a separate Firestore database called shop2; the old default database holds a previous platform\'s customer data and must never be touched. Razorpay verification is the owner\'s step and starts 7 Dec. Nothing has been tested in a real browser yet. Returns follow Flipkart-style norms; refurbished and open-box items are not allowed. GST invoicing and brand data are still pending from the owner. Scope is the Must list only; Should items (3D, wishlist, blog, search, emails) are cut first.';
+
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function whoList(){return AG.filter(function(a){return C.who[a.id]}).map(function(a){return a.id})}
+function autoRoom(n){return n>8?'stand':n>6?'board':'review'}
+function roomChoice(){var n=whoList().length;if(C.room!=='auto'&&CAP[C.room]>=n)return C.room;return autoRoom(n)}
+function focusTopic(){var t=$('#dkTopic');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}$('#deck').scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+function buildDeck(){
+  var d=$('#deck');d.textContent='';
+  d.appendChild(el('h2',null,'Call a meeting'));
+  var grid=el('div','dk-grid');
+  var b1=el('div','dk-block');b1.appendChild(el('div','dk-label','Who'));
+  var teams=el('div','chips2');teams.id='dkTeams';TEAMS.forEach(function(t,i){var x=el('button','tg team',t[0]);x.type='button';x.dataset.team=i;teams.appendChild(x)});b1.appendChild(teams);
+  var ppl=el('div','chips2');ppl.id='dkPeople';AG.forEach(function(a){var x=el('button','tg',a.n);x.type='button';x.dataset.who=a.id;ppl.appendChild(x)});b1.appendChild(ppl);grid.appendChild(b1);
+  var b2=el('div','dk-block');b2.appendChild(el('div','dk-label','Where'));var rooms=el('div','chips2');rooms.id='dkRooms';
+  var ra=el('button','tg','Choose for me');ra.type='button';ra.dataset.room='auto';rooms.appendChild(ra);
+  ['stand','board','review','war'].forEach(function(k){var x=el('button','tg',ROOMS[k].n+' · '+CAP[k]);x.type='button';x.dataset.room=k;rooms.appendChild(x)});b2.appendChild(rooms);
+  var tl=el('label',null,'Time each person gets');tl.setAttribute('for','dkLimit');b2.appendChild(tl);
+  var lim=el('select');lim.id='dkLimit';[[60,'60 seconds'],[90,'90 seconds'],[150,'150 seconds']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];lim.appendChild(op)});b2.appendChild(lim);grid.appendChild(b2);
+  var b3=el('div','dk-block');var lb=el('label',null,'Topic');lb.setAttribute('for','dkTopic');b3.appendChild(lb);
+  var inp=el('input');inp.type='text';inp.id='dkTopic';inp.placeholder='What should the meeting decide?';inp.maxLength=300;b3.appendChild(inp);
+  b3.appendChild(el('div','dk-label','Quick starts'));var pr=el('div','chips2');pr.id='dkPresets';PRESETS.forEach(function(p,i){var x=el('button','tg',p.n);x.type='button';x.dataset.preset=i;pr.appendChild(x)});b3.appendChild(pr);
+  b3.appendChild(el('div','dk-label','How it runs'));var seg=el('div','seg');seg.id='dkMode';
+  var q=el('button',null,'Quick meeting');q.type='button';q.dataset.mode='quick';var w=el('button',null,'Working session');w.type='button';w.dataset.mode='working';seg.appendChild(q);seg.appendChild(w);b3.appendChild(seg);
+  var mn=el('p','note2');mn.id='dkModeNote';b3.appendChild(mn);grid.appendChild(b3);d.appendChild(grid);
+  var go=el('div','dk-go');var sm=el('span',null,'');sm.id='dkSummary';go.appendChild(sm);var st=el('button','btn primary','Start meeting');st.type='button';st.id='dkStart';go.appendChild(st);d.appendChild(go);
+  var m=el('p','note2');m.id='dkMsg';d.appendChild(m);
+  var lv=el('div','live-ctl');lv.id='dkLive';lv.hidden=true;
+  var say=el('input');say.type='text';say.id='dkSay';say.placeholder='Say something to the room';say.maxLength=400;say.setAttribute('aria-label','Say something to the room');lv.appendChild(say);
+  var sb=el('button','btn','Send');sb.type='button';sb.id='dkSayBtn';lv.appendChild(sb);
+  var r2=el('div','row2');var rm=el('select');rm.id='dkRemove';rm.setAttribute('aria-label','Remove someone from the meeting');r2.appendChild(rm);
+  var ex=el('button','btn','One more round');ex.type='button';ex.id='dkExtend';r2.appendChild(ex);
+  var en=el('button','btn danger','End meeting');en.type='button';en.id='dkEnd';r2.appendChild(en);lv.appendChild(r2);d.appendChild(lv);
+  d.addEventListener('click',onDeckClick);
+  $('#dkTopic').addEventListener('input',function(e){C.topic=e.target.value;syncDeck()});
+  $('#dkLimit').addEventListener('change',function(e){C.limit=+e.target.value;syncDeck()});
+  $('#dkSay').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ownerSay()}});
+  syncDeck()}
+function onDeckClick(e){
+  var t=e.target.closest('button');if(!t||t.disabled)return;
+  if(t.dataset.team!=null){var ids=TEAMS[+t.dataset.team][1];var all=ids.every(function(i){return C.who[i]});ids.forEach(function(i){if(all)delete C.who[i];else C.who[i]=true})}
+  else if(t.dataset.who){if(C.who[t.dataset.who])delete C.who[t.dataset.who];else C.who[t.dataset.who]=true}
+  else if(t.dataset.room){C.room=t.dataset.room}
+  else if(t.dataset.preset){var p=PRESETS[+t.dataset.preset];C.who={};p.who.forEach(function(i){C.who[i]=true});C.room=p.room;C.topic=p.topic;C.limit=p.limit}
+  else if(t.dataset.mode){C.mode=t.dataset.mode}
+  else if(t.id==='dkStart'){startFromDeck();return}
+  else if(t.id==='dkSayBtn'){ownerSay();return}
+  else if(t.id==='dkExtend'){R.extra++;msg('One more round added.');return}
+  else if(t.id==='dkEnd'){endMeeting();return}
+  syncDeck()}
+var MSGSTICKY=false;
+function setMsg(text,cls){var m=$('#dkMsg');if(!m)return;m.textContent=text||'';m.className='note2'+(cls?' '+cls:'')}
+function msg(text,cls){MSGSTICKY=!!text;setMsg(text,cls)}
+function syncDeck(){
+  if(!$('#dkTopic'))return;
+  var ids=whoList(),n=ids.length,room=roomChoice();
+  AG.forEach(function(a){var b=$('#dkPeople [data-who="'+a.id+'"]');if(b){b.setAttribute('aria-pressed',String(!!C.who[a.id]));b.disabled=R.running}});
+  TEAMS.forEach(function(t,i){var b=$('#dkTeams [data-team="'+i+'"]');if(b){b.setAttribute('aria-pressed',String(t[1].every(function(x){return C.who[x]})));b.disabled=R.running}});
+  document.querySelectorAll('#dkRooms [data-room]').forEach(function(b){var k=b.dataset.room;var fits=k==='auto'||CAP[k]>=n;b.disabled=R.running||!fits;b.setAttribute('aria-pressed',String(k===C.room))});
+  document.querySelectorAll('#dkPresets [data-preset]').forEach(function(b){b.disabled=R.running});
+  document.querySelectorAll('#dkMode [data-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===C.mode));b.disabled=R.running});
+  if($('#dkTopic').value!==C.topic)$('#dkTopic').value=C.topic;$('#dkTopic').disabled=R.running;$('#dkLimit').value=String(C.limit);$('#dkLimit').disabled=R.running;
+  $('#dkModeNote').textContent=C.mode==='quick'?'Runs here and now. Each person speaks through Claude from a built-in briefing, so they know the plan as of 6 Dec but cannot open project files.':'Sends the request to Claude in your session. The real agents run it, read the project files, and can change them. It starts when you send it.';
+  $('#dkSummary').textContent=n?(n+(n===1?' person':' people')+' · '+ROOMS[room].n+' · '+C.limit+' s each'):'Choose who to call';
+  var can=S.canEdit&&!R.running,st=$('#dkStart');st.disabled=!(can&&n&&C.topic.trim().length>3);st.textContent=C.mode==='quick'?'Start meeting':'Send to Claude';
+  $('#dkLive').hidden=!R.running;st.parentNode.hidden=R.running;
+  if(!MSGSTICKY&&!R.running){if(!S.canEdit)setMsg('You are viewing only. Open this page as the owner to call meetings.');else if(C.mode==='quick'&&!S.sample)setMsg('Quick meetings need Claude access in this view. Use a working session instead.','bad');else setMsg('')}
+  if(R.running){var rm=$('#dkRemove'),sig=R.order.join();if(rm.dataset.sig!==sig){rm.textContent='';var o0=el('option',null,'Remove someone…');o0.value='';rm.appendChild(o0);R.order.forEach(function(i){if(A[i]){var o=el('option',null,A[i].n);o.value=i;rm.appendChild(o)}});rm.dataset.sig=sig;rm.onchange=function(){if(rm.value){removePerson(rm.value);rm.value=''}}}}
+  renderCard()}
+
+/* ----- writing the record ----- */
+function nowIso(){return new Date().toISOString()}
+function evId(n){return 'e'+String(n).padStart(4,'0')}
+async function writeEv(ev){R.seq++;ev.seq=R.seq;ev.t=nowIso();await S.db.doc('meetings/'+R.mid+'/events/'+evId(R.seq)).set(ev)}
+function drain(){return new Promise(function(res){var t0=Date.now();(function chk(){if((!S.queue.length&&!S.playing)||Date.now()-t0>15000||R.stop)res();else setTimeout(chk,250)})()})}
+function histText(){return S.events.filter(function(e){return e.type==='say'}).slice(-10).map(function(e){var n=e.agent==='owner'?'Owner':(A[e.agent]?A[e.agent].n:e.agent);return n+': '+e.text}).join('\n')}
+function cleanText(t){return String(t||'').replace(/[*_#`>]/g,'').replace(/\s+/g,' ').trim().slice(0,700)}
+function turnPrompt(a,cfg,extra){
+  var names=cfg.order.map(function(i){return A[i].n}).join(', ');
+  return 'You are '+a.n+', '+a.r+' on the 69Shop.in team, speaking in a live recorded meeting.\n\nBackground: '+BRIEF+'\n\nMeeting topic: '+cfg.topic+'\nAttendees: '+names+'\n\nTranscript so far:\n'+(histText()||'(you speak first)')+'\n'+(extra||'')+'\nSpeak next as '+a.n+': 40 to 80 words, first person, plain language, concrete, no markdown, no lists. React to what was said and name a teammate if you need something from them. Say only what someone in your role would know, and say so if you do not know something. Output only the spoken words.'}
+async function turn(a,cfg,extra){
+  var ctl=new AbortController(),lag=false;R.ctl=ctl;
+  var timer=setTimeout(function(){lag=true;ctl.abort()},cfg.limit*1000);
+  try{var r=await S.sample(turnPrompt(a,cfg,extra),{signal:ctl.signal,cache:false,modelTier:'quick'});clearTimeout(timer);return{text:cleanText(r&&r.text)}}
+  catch(e){clearTimeout(timer);if(lag)return{lag:true};if(R.stop)return{stopped:true};if(e&&e.code==='rate_limited'){await sleep(5000);return turn(a,cfg,extra)}return{error:e}}}
+
+async function startFromDeck(){
+  var ids=whoList(),room=roomChoice(),topic=C.topic.trim();
+  if(!ids.length||topic.length<4)return;
+  var cfg={order:ids,room:room,topic:topic,limit:C.limit};
+  if(C.mode==='working'){await sendRequest(cfg);return}
+  if(!S.sample){msg('Quick meetings are not available in this view.','bad');return}
+  if(!S.db){msg('The record is not available, so the meeting cannot be saved.','bad');return}
+  R.running=true;R.stop=false;R.extra=0;R.cfg=cfg;R.order=ids.slice();R.inbox=[];syncDeck();
+  msg('Asking for permission to use Claude in this page…');
+  try{await S.sample('Reply with the single word ready.',{cache:false,modelTier:'quick'})}
+  catch(e){R.running=false;syncDeck();msg(e&&e.code==='not_granted'?'Permission was declined, so the meeting did not start.':'Claude could not be reached. Try again.','bad');return}
+  msg('');
+  R.mid='q'+Date.now().toString(36);R.seq=0;S.followLive=true;S.events=[];
+  try{
+    await S.db.doc('meetings/'+R.mid).set({title:topic.length>60?topic.slice(0,57)+'…':topic,project:'69Shop',room:room,status:'live',startedAt:nowIso(),topic:topic,attendees:ids,timeLimitSeconds:cfg.limit,mode:'quick'});
+    await writeEv({type:'start',text:'Meeting started in the '+ROOMS[room].n+'. '+ids.length+' attendee'+(ids.length===1?'':'s')+'. Each person has '+cfg.limit+' seconds to speak; anyone who does not answer in time is removed from the room.'});
+    await sleep(ids.length*420+2500);
+    await runRounds(cfg);
+  }catch(e){msg('Something went wrong while saving the meeting ('+(e&&e.code||'error')+').','bad')}
+  await closeMeeting(cfg)}
+async function runRounds(cfg){
+  var round=1;
+  while(!R.stop&&round<=1+R.extra){
+    var list=cfg.order.slice();
+    for(var i=0;i<list.length&&!R.stop;i++){
+      var id=list[i],a=A[id];if(!a||cfg.order.indexOf(id)<0||a.state==='kicked')continue;
+      var extra='';if(R.inbox.length){extra='The owner just said: "'+R.inbox.join(' / ')+'". Address it directly.\n';R.inbox=[]}
+      var r=await turn(a,cfg,extra);
+      if(R.stop)return;
+      if(r.lag){await writeEv({type:'kick',agent:id,text:'No response within '+cfg.limit+' seconds. Removed from the room.'});await drain();continue}
+      if(r.text){await writeEv({type:'say',agent:id,round:round,text:r.text});await drain()}
+      else if(r.error){await writeEv({type:'note',text:a.n+' could not answer ('+(r.error.code||'error')+').'})}
+    }
+    round++}}
+async function closeMeeting(cfg){
+  var stopped=R.stop,sum=null;
+  if(!stopped&&S.events.some(function(e){return e.type==='say'})){
+    var closer=A[cfg.order.indexOf('mark')>-1?'mark':cfg.order[0]],ctl=new AbortController();R.ctl=ctl;
+    try{sum=await S.sample.json('You are '+closer.n+', closing a recorded meeting about: '+cfg.topic+'.\nTranscript:\n'+histText()+'\n\nWrite the summary using only what was said. Return JSON: {"decisions":[2 to 5 short strings],"actions":[up to 8 strings, each "Name: action" plus a date only if one was stated]}. Do not invent dates or owners.',{signal:ctl.signal,cache:false,modelTier:'quick'})}catch(e){sum=null}}
+  try{
+    if(sum&&(sum.decisions||sum.actions))await writeEv({type:'summary',agent:'mark',text:'Summary',decisions:(sum.decisions||[]).map(cleanText).slice(0,6),actions:(sum.actions||[]).map(cleanText).slice(0,10)});
+    var kicks=S.events.filter(function(e){return e.type==='kick'}).length;
+    await writeEv({type:'end',text:(stopped?'Meeting ended by the owner. ':'Meeting ended. ')+kicks+(kicks===1?' person was':' people were')+' removed.'});
+    await S.db.doc('meetings/'+R.mid).update({status:'ended',endedAt:nowIso()})
+  }catch(e){}
+  R.running=false;R.cfg=null;R.ctl=null;R.inbox=[];syncDeck();msg('Meeting saved. Replay it or download it from the transcript panel.','ok')}
+function endMeeting(){if(!R.running)return;R.stop=true;if(R.ctl)R.ctl.abort();msg('Ending the meeting…')}
+async function ownerSay(){
+  var i=$('#dkSay'),text=cleanText(i.value);if(!text||!R.running)return;i.value='';
+  R.inbox.push(text);try{await writeEv({type:'say',agent:'owner',text:text})}catch(e){}}
+async function removePerson(id){
+  if(!R.running||!A[id])return;
+  try{await writeEv({type:'kick',agent:id,text:'Removed by the owner.'})}catch(e){}
+  R.order=R.order.filter(function(x){return x!==id});if(R.cfg)R.cfg.order=R.cfg.order.filter(function(x){return x!==id});syncDeck()}
+async function sendRequest(cfg){
+  var data={kind:'meeting-request',who:cfg.order,room:ROOMS[cfg.room].n,topic:cfg.topic,secondsEach:cfg.limit,project:'69Shop',how:'working session with the real agents'};
+  var line='Run a working-session meeting in the '+ROOMS[cfg.room].n+' with '+cfg.order.map(function(i){return A[i].n}).join(', ')+'. Topic: '+cfg.topic+' Time limit: '+cfg.limit+' seconds each.';
+  try{if(S.db)await S.db.doc('requests/r'+Date.now().toString(36)).set({status:'pending',createdAt:nowIso(),who:cfg.order,room:cfg.room,topic:cfg.topic,secondsEach:cfg.limit})}catch(e){}
+  var sent=false;
+  if(S.room){try{var can=await S.room.canSendToClaudeSession();if(can==='available'||can==='available_if_opened'||can==='available_if_summoned'){await S.room.sendToClaudeSession(data);sent=true}}catch(e){}}
+  msg(sent?'Sent to Claude. Check your Claude chat and send it to start the meeting with the real agents.':'Saved as a pending request. To run it, tell Claude: “'+line+'”','ok')}
+
+async function initControls(){
+  try{var u=await claude.use('user');S.canEdit=u?!!(await u.canEdit()):false}catch(e){S.canEdit=false}
+  try{S.sample=await claude.use('sample')}catch(e){S.sample=null}
+  try{S.room=await claude.use('room')}catch(e){S.room=null}
+  syncDeck()}
+
 /* ================= boot ================= */
 buildItems();buildStatic();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(buildStatic);
 setInterval(buildStatic,600000);
-emptyState();renderSelect();refreshUI();renderHeader();
+emptyState();renderSelect();refreshUI();renderHeader();buildDeck();
 requestAnimationFrame(frame);
-initData();
+initData();initControls();
 })();
 </script>
