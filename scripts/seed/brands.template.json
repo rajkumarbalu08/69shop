@@ -1,5 +1,5 @@
 {
-  "_SAMPLE": "SAMPLE DATA ONLY. Fake placeholder content for QA. Never launch with these. Keys starting with _ are ignored by the seed script. The "private" object is written to brands/{id}/private/details, NOT the public brand doc (D10).",
+  "_SAMPLE": "SAMPLE DATA ONLY. Fake placeholder content for QA. Never launch with these. Keys starting with _ are ignored by the seed script. The \"private\" object is written to brands/{id}/private/details, NOT the public brand doc (D10).",
   "brands": [
     {
       "id": "sample-brand-one",

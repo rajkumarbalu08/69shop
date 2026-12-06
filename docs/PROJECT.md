@@ -9,11 +9,8 @@
 - Firebase project `shop69-1`: Hosting, Auth, Firestore. `firebase.json` / `.firebaserc` / workflows are not to be changed without Derek's approval.
 - GitHub Actions is **blocked by a GitHub billing lock**, so deploys use the Firebase CLI: `firebase hosting:channel:deploy <name>` for previews.
 
-## Design direction (decided by the owner)
-Unique and advanced. Landing page follows the **Not Enough** site (`~/NotEnough`): near-black `#0B0B0B`, off-white `#F2EFE8`,
-signal red, kraft accents, huge condensed display type (Anton), mono labels (Courier Prime), handwritten notes (Caveat),
-scroll-driven transitions (GSAP + Lenis), `data-effect` driven effects. Must be 69Shop's own identity, not a clone, and must
-respect `prefers-reduced-motion` and stay fast on mid-range Android.
+## Design direction (decided by the owner, 6 Dec 2026)
+A hybrid. **Swiss Grid** is the base of the whole site and every checkout screen: white and near-black, hairlines, giant numerals, one red accent, hard-cut transitions, fast. **Atelier** is used on brand pages, the journal and editorial strips: cream, serif italic, slow reveals. **3D Showroom** is used only for hero moments, lazy-loaded, desktop only, with a still image fallback. **Light-only** at launch. The Not Enough site is a reference for motion craft only, not for the colour scheme. Tokens are in `docs/DESIGN-TOKENS.md`. Respect `prefers-reduced-motion` and stay fast on mid-range Android.
 
 ## Non-negotiable rules
 1. **Never deploy to `live` without the owner's explicit OK.** Use preview channels. Live = Coming Soon until sign-off.
