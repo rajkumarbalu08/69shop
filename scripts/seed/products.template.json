@@ -1,0 +1,17 @@
+{
+  "_SAMPLE": "SAMPLE DATA ONLY. Fake placeholder products. price and mrp are in RUPEES here; the seed script converts to integer paise (x100). Keys starting with _ are ignored.",
+  "products": [
+    { "id": "sample-tee", "brandId": "sample-brand-one", "slug": "sample-tee", "name": "SAMPLE T-Shirt", "description": "SAMPLE: placeholder description.",
+      "category": "apparel", "priceRupees": 999, "mrpRupees": 1499, "images": ["images/sample/tee-1.webp"],
+      "variants": [ {"sku": "SAMPLE-TEE-S", "size": "S", "stock": 10}, {"sku": "SAMPLE-TEE-M", "size": "M", "stock": 10} ], "status": "active", "isSample": true },
+    { "id": "sample-cap", "brandId": "sample-brand-one", "slug": "sample-cap", "name": "SAMPLE Cap", "description": "SAMPLE: placeholder description.",
+      "category": "accessories", "priceRupees": 499, "mrpRupees": 499, "images": ["images/sample/cap-1.webp"],
+      "variants": [ {"sku": "SAMPLE-CAP-OS", "size": "One size", "stock": 25} ], "status": "active", "isSample": true },
+    { "id": "sample-mug", "brandId": "sample-brand-two", "slug": "sample-mug", "name": "SAMPLE Mug", "description": "SAMPLE: placeholder description.",
+      "category": "home", "priceRupees": 699, "mrpRupees": 899, "images": ["images/sample/mug-1.webp"],
+      "variants": [ {"sku": "SAMPLE-MUG-STD", "size": "300 ml", "stock": 40} ], "status": "active", "isSample": true },
+    { "id": "sample-tote", "brandId": "sample-brand-two", "slug": "sample-tote", "name": "SAMPLE Tote Bag", "description": "SAMPLE: placeholder description.",
+      "category": "accessories", "priceRupees": 1299, "mrpRupees": 1799, "images": ["images/sample/tote-1.webp"],
+      "variants": [ {"sku": "SAMPLE-TOTE-NAT", "size": "Natural", "stock": 5}, {"sku": "SAMPLE-TOTE-BLK", "size": "Black", "stock": 0} ], "status": "draft", "isSample": true }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "_SAMPLE": "SAMPLE DATA ONLY. Fake placeholder content for QA. Never launch with these. Keys starting with _ are ignored by the seed script.",
+  "brands": [
+    {
+      "id": "sample-brand-one",
+      "slug": "sample-brand-one",
+      "name": "SAMPLE Brand One",
+      "story": "SAMPLE: Lorem ipsum story text about a made-up brand. Replace with the real brand story.",
+      "heroImage": "images/sample/brand-one-banner.webp",
+      "logo": "images/sample/brand-one-logo.webp",
+      "status": "active",
+      "ownerUid": "REPLACE_WITH_AUTH_UID",
+      "gstin": "00AAAAA0000A1Z0",
+      "city": "Sample City",
+      "policy": { "shipping": "SAMPLE: ships in 3-5 days", "returns": "SAMPLE: 7-day returns" },
+      "isSample": true
+    },
+    {
+      "id": "sample-brand-two",
+      "slug": "sample-brand-two",
+      "name": "SAMPLE Brand Two",
+      "story": "SAMPLE: Another made-up story. Do not publish.",
+      "heroImage": "images/sample/brand-two-banner.webp",
+      "logo": "images/sample/brand-two-logo.webp",
+      "status": "active",
+      "ownerUid": "REPLACE_WITH_AUTH_UID",
+      "gstin": "00BBBBB0000B1Z0",
+      "city": "Sample Town",
+      "policy": { "shipping": "SAMPLE: ships in 2-4 days", "returns": "SAMPLE: no returns" },
+      "isSample": true
+    }
+  ]
+}

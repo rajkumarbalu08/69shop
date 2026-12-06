@@ -1,0 +1,116 @@
+// DRAFT (S1-04). NOT referenced by firebase.json, so it has NO live effect.
+// Do not deploy until Tess has passed the emulator cases in docs/DATA-MODEL.md
+// and Derek has approved wiring it into firebase.json.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers (role comes from custom claims, never from a doc field) ----------
+    function signedIn()  { return request.auth != null; }
+    function role()      { return signedIn() ? request.auth.token.get('role', 'shopper') : 'none'; }
+    function isAdmin()   { return signedIn() && request.auth.token.get('role', '') == 'admin'; }
+    function isBrand()   { return signedIn() && request.auth.token.get('role', '') == 'brand'
+                              && request.auth.token.get('brandId', '') != ''; }
+    function myBrand()   { return request.auth.token.get('brandId', ''); }
+    function isOwner(uid){ return signedIn() && request.auth.uid == uid; }
+    function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function unchanged(k) { return request.resource.data.get(k, null) == resource.data.get(k, null); }
+
+    // Default deny for anything not listed below.
+    match /{document=**} { allow read, write: if false; }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      // Self-signup: shopper only, no brandId, only whitelisted fields.
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['email','name','role','createdAt'])
+        && request.resource.data.role == 'shopper'
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100;
+      // Own profile edits: name only. Role/brandId/email can never be changed by the client.
+      allow update: if (isOwner(uid) && changedOnly(['name']) && request.resource.data.name is string
+                          && request.resource.data.name.size() <= 100)
+                    || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ---------- brands ----------
+    match /brands/{brandId} {
+      allow read: if resource.data.status == 'active'
+                  || (isBrand() && myBrand() == brandId)
+                  || isAdmin();
+      // Brands are created by admin (invite-only, D-Q7). Brand owner edits only profile fields.
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isBrand() && myBrand() == brandId
+            && changedOnly(['story','heroImage','logo','city','gstin','policy','updatedAt'])
+            && request.resource.data.story.size() <= 5000);
+    }
+
+    // ---------- products ----------
+    match /products/{productId} {
+      allow read: if resource.data.status == 'active'
+                  || (isBrand() && resource.data.brandId == myBrand())
+                  || isAdmin();
+      allow create: if isAdmin()
+        || (isBrand()
+            && request.resource.data.brandId == myBrand()
+            && get(/databases/$(database)/documents/brands/$(myBrand())).data.status == 'active'
+            && validProduct(request.resource.data));
+      allow update: if isAdmin()
+        || (isBrand() && resource.data.brandId == myBrand()
+            && request.resource.data.brandId == resource.data.brandId   // cannot move to another brand
+            && validProduct(request.resource.data));
+      // Ordered products are never deleted (set status draft). Only admin may hard-delete.
+      allow delete: if isAdmin();
+    }
+    function validProduct(p) {
+      return p.name is string && p.name.size() > 0 && p.name.size() <= 140
+        && p.price is int && p.price > 0 && p.price <= 100000000       // paise
+        && p.mrp is int && p.mrp >= p.price && p.mrp <= 100000000
+        && p.status in ['draft','active']
+        && p.images is list && p.images.size() <= 10
+        && p.variants is list && p.variants.size() >= 1 && p.variants.size() <= 30;
+    }
+
+    // ---------- carts (owner only) ----------
+    match /carts/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['items','updatedAt'])
+        && request.resource.data.items is list && request.resource.data.items.size() <= 50;
+    }
+
+    // ---------- checkouts (Functions write; buyer/admin read) ----------
+    match /checkouts/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // ---------- orders (Functions create; buyer, owning brand, admin read) ----------
+    match /orders/{orderId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid)
+        || (isBrand() && resource.data.brandId == myBrand());
+      allow create, delete: if false;     // Admin SDK only (bypasses rules)
+      // Brand may only move status to packed/shipped and add tracking.
+      allow update: if isBrand() && resource.data.brandId == myBrand()
+        && changedOnly(['status','tracking','updatedAt'])
+        && request.resource.data.status in ['packed','shipped']
+        && resource.data.status in ['paid','packed'];
+    }
+
+    // ---------- featured (home page picks) ----------
+    match /featured/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- brand applications (Should) ----------
+    match /applications/{id} {
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['brandName','contactName','email','phone','city','note','createdAt'])
+                    && request.resource.data.brandName is string;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

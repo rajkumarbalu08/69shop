@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>69Shop style guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,400&family=Inter+Tight:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<style>
+.sec{padding-block:var(--s-7);border-bottom:var(--border)}
+.sec>.container>*+*{margin-top:var(--s-4)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:var(--s-3)}
+.sw div{border:var(--border);padding:var(--s-3);min-height:6rem;font-size:var(--fs-sm)}
+.bar{background:var(--accent);height:1rem}
+.tbl{overflow-x:auto}
+table{width:100%;font-size:var(--fs-sm)}
+th,td{text-align:left;padding:var(--s-2);border-bottom:var(--border)}
+.btn{display:inline-block;background:var(--accent);color:var(--on-accent);border:0;border-radius:var(--radius);padding:var(--s-3) var(--s-4);font-weight:700;transition:background var(--t-fast) var(--ease-cut)}
+.btn:hover{background:var(--c-red-ink)}
+.demo{width:8rem;height:3rem;background:var(--accent);margin-top:var(--s-2)}
+.cut:hover,.cut:focus{transform:translateX(12rem);transition:transform var(--t-fast) var(--ease-cut)}
+.fade{background:var(--accent-2)}
+.fade:hover,.fade:focus{opacity:.2;transition:opacity var(--t-reveal) var(--ease-soft)}
+.glow{box-shadow:var(--shadow-glow)}
+</style>
+</head>
+<body data-surface="swiss">
+<a class="skip-link" href="#main">Skip to content</a>
+<main id="main">
+
+<section class="sec" data-surface="swiss" aria-labelledby="h-swiss"><div class="container">
+  <p class="label">Surface / swiss (default)</p>
+  <h1 id="h-swiss">Swiss Grid</h1>
+  <p>White and near-black, hairlines, one red accent, giant numerals, hard-cut motion.</p>
+  <p class="numeral" aria-hidden="true">69</p>
+  <p><a href="#main">Text link</a> · <button class="btn" type="button">Add to bag</button></p>
+</div></section>
+
+<section class="sec" data-surface="atelier" aria-labelledby="h-atelier"><div class="container">
+  <p class="label">Surface / atelier</p>
+  <h2 id="h-atelier">Atelier, made slowly</h2>
+  <p>Cream ground, serif italic display, slow fades. Brand pages, about, blog.</p>
+  <p><a href="#main">Text link</a> · <button class="btn" type="button" style="background:var(--accent-2)">Visit brand</button></p>
+</div></section>
+
+<section class="sec" data-surface="showroom" aria-labelledby="h-show"><div class="container">
+  <p class="label">Surface / showroom</p>
+  <h2 id="h-show">Showroom</h2>
+  <p>Dark stage for 3D. Glow <span style="color:var(--glow)">#38BDF8</span>.</p>
+  <div class="demo glow" style="background:var(--glow)" role="img" aria-label="Glow sample"></div>
+</div></section>
+
+<section class="sec"><div class="container">
+  <h2>Type scale</h2>
+  <p class="label">Inter Tight (sans), Fraunces italic (Atelier display), system mono (labels)</p>
+  <p style="font-size:var(--fs-3xl);line-height:1">3xl Display</p>
+  <p style="font-size:var(--fs-2xl)">2xl Heading</p>
+  <p style="font-size:var(--fs-xl)">xl Subheading</p>
+  <p style="font-size:var(--fs-lg)">lg Lead paragraph</p>
+  <p>base Body copy, 1.55 line height, 65ch measure.</p>
+  <p style="font-size:var(--fs-sm)">sm Secondary text</p>
+  <p class="label">xs mono label</p>
+</div></section>
+
+<section class="sec"><div class="container">
+  <h2>Colour and contrast (WCAG AA)</h2>
+  <div class="sw" aria-hidden="true">
+    <div style="background:#fff;color:#0a0a0a">Swiss white</div><div style="background:#0a0a0a;color:#f5f5f5">Swiss black</div>
+    <div style="background:#e0301e;color:#fff">Accent red</div><div style="background:#f3ece2;color:#1e1a16">Cream</div>
+    <div style="background:#b5523b;color:#fff">Terracotta</div><div style="background:#0b1220;color:#e6edf7">Night</div>
+    <div style="background:#38bdf8;color:#0b1220">Glow</div>
+  </div>
+  <div class="tbl"><table>
+   <caption class="label" style="text-align:left">Computed ratios (4.5 text, 3.0 large/graphics)</caption>
+   <thead><tr><th>Pair</th><th>Ratio</th><th>Use</th></tr></thead><tbody>
+   <tr><td>#0A0A0A on #FFFFFF</td><td>19.8</td><td>Swiss body</td></tr>
+   <tr><td>#595959 on #FFFFFF</td><td>7.0</td><td>Swiss muted</td></tr>
+   <tr><td>#E0301E on #FFFFFF / white on #E0301E</td><td>4.55</td><td>Accent text, buttons</td></tr>
+   <tr><td>#F5F5F5 on #0A0A0A</td><td>18.2</td><td>Swiss dark body</td></tr>
+   <tr><td>#A3A3A3 on #0A0A0A</td><td>7.9</td><td>Swiss dark muted</td></tr>
+   <tr><td>#FF5A47 on #0A0A0A</td><td>6.4</td><td>Dark accent text</td></tr>
+   <tr><td>#1E1A16 on #F3ECE2</td><td>14.7</td><td>Atelier body</td></tr>
+   <tr><td>#5E554B on #F3ECE2</td><td>6.2</td><td>Atelier muted</td></tr>
+   <tr><td>#C42A1A on #F3ECE2</td><td>4.85</td><td>Atelier accent text</td></tr>
+   <tr><td>#9C4430 on #F3ECE2</td><td>5.45</td><td>Terracotta text</td></tr>
+   <tr><td>#B5523B on #F3ECE2</td><td>4.23</td><td>Large text/graphics only</td></tr>
+   <tr><td>#FFFFFF on #B5523B</td><td>4.96</td><td>Terracotta button</td></tr>
+   <tr><td>#E6EDF7 on #0B1220</td><td>15.9</td><td>Showroom body</td></tr>
+   <tr><td>#9AA8BD on #0B1220</td><td>7.8</td><td>Showroom muted</td></tr>
+   <tr><td>#38BDF8 on #0B1220</td><td>8.7</td><td>Glow</td></tr>
+   <tr><td>#FF6B57 on #0B1220</td><td>6.7</td><td>Showroom accent text</td></tr>
+   <tr><td>#E0301E on #F3ECE2 / #0B1220 / #0A0A0A</td><td>3.9 / 4.1 / 4.35</td><td>Fails for text: use accent-text</td></tr>
+   </tbody></table></div>
+</div></section>
+
+<section class="sec"><div class="container">
+  <h2>Spacing (8px grid)</h2>
+  <div class="bar" style="width:var(--s-1)"></div><p class="label">s-1 4px</p>
+  <div class="bar" style="width:var(--s-2)"></div><p class="label">s-2 8px</p>
+  <div class="bar" style="width:var(--s-3)"></div><p class="label">s-3 16px</p>
+  <div class="bar" style="width:var(--s-4)"></div><p class="label">s-4 24px</p>
+  <div class="bar" style="width:var(--s-5)"></div><p class="label">s-5 32px</p>
+  <div class="bar" style="width:var(--s-6)"></div><p class="label">s-6 48px</p>
+  <div class="bar" style="width:var(--s-8)"></div><p class="label">s-8 96px</p>
+  <p class="label">Grid: 4 cols mobile, 8 tablet, 12 desktop; container 1280px</p>
+</div></section>
+
+<section class="sec"><div class="container">
+  <h2>Motion</h2>
+  <p>Hover or focus (tab to) each block. Reduced-motion users get no transition.</p>
+  <div class="demo cut" tabindex="0" role="img" aria-label="Hard cut demo, 120ms"></div><p class="label">Swiss hard cut, 120ms</p>
+  <div class="demo fade" tabindex="0" role="img" aria-label="Slow fade demo, 900ms"></div><p class="label">Atelier slow fade, 900ms</p>
+</div></section>
+
+</main>
+</body>
+</html>
