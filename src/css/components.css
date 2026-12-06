@@ -153,3 +153,18 @@ textarea.input { min-height: 6rem; }
 .skeleton--media { aspect-ratio: 3 / 4; }
 @keyframes blink { 50% { background: color-mix(in srgb, var(--fg) 5%, var(--bg)); } }
 @media (prefers-reduced-motion: reduce) { .skeleton, .btn.is-loading::after { animation: none; } }
+
+/* ---------- S1-08/S1-11 additions (Diana) ---------- */
+.btn--lg{min-height:3.25rem;padding-inline:var(--s-5);font-size:var(--fs-base)}
+
+/* BUG-003 (Tess, 2026-12-07): links must be at least 44 px tall on phones */
+@media (max-width: 767px) {
+  .breadcrumb a { min-height: 2.75rem; }
+  .card-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .site-footer li a { min-height: 2.75rem; }
+}
+.skip-link { min-height: 2.75rem; display: inline-flex; align-items: center; }
+@media (max-width: 767px) {
+  .nav-cart, .breadcrumb a, .site-footer li a { min-width: 2.75rem; justify-content: center; }
+  legend a, .product__brand a, .label a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+}

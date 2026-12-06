@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sample Product 01 | 69Shop (sample)</title>
+<meta name="description" content="Product page design preview with sample content.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,400&family=Inter+Tight:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/pages.css">
+<script src="/js/nav.js" defer></script>
+<script src="/js/cart.js" defer></script>
+</head>
+<body data-surface="swiss">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="sample-bar">Design preview. All brands, products, prices and claims are SAMPLE placeholders.</div>
+<header class="site-header"><div class="container">
+  <div class="site-header__bar">
+    <a class="logo" href="/landing.html" aria-label="69Shop home">69<span>Shop</span></a>
+    <div class="bar-end">
+      <a class="nav-cart" href="/cart.html" aria-label="Bag">Bag <span class="nav-cart__n" data-n="0">0</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">Menu</button>
+    </div>
+  </div>
+  <nav class="site-header__nav" id="site-menu" aria-label="Main">
+    <ul class="site-menu">
+      <li><a href="/landing.html#categories">Categories</a></li>
+      <li><a href="/landing.html#brands">Brands</a></li>
+      <li><a href="/landing.html#new">New arrivals</a></li>
+      <li><a href="/cart.html">Bag</a></li>
+    </ul>
+  </nav>
+</div></header>
+<main id="main"><div class="pdp"><div class="container">
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/landing.html">Home</a></li><li><a href="/landing.html#categories">Clothing</a></li><li><span aria-current="page">Sample Product 01</span></li></ol></nav>
+<div class="grid" style="margin-top:var(--s-4)">
+  <div class="col m-4 d-7 gallery">
+    <div class="gallery__main"><span class="ph ph--tone-2" id="gmain"></span></div>
+    <ul class="gallery__thumbs" role="list">
+      <li><button type="button" aria-pressed="true" aria-label="Image 1 of 4" data-tone="2"><span class="ph ph--tone-2"></span></button></li>
+      <li><button type="button" aria-pressed="false" aria-label="Image 2 of 4" data-tone="3"><span class="ph ph--tone-3"></span></button></li>
+      <li><button type="button" aria-pressed="false" aria-label="Image 3 of 4" data-tone=""><span class="ph"></span></button></li>
+      <li><button type="button" aria-pressed="false" aria-label="Image 4 of 4" data-tone="3"><span class="ph ph--tone-3"></span></button></li>
+    </ul>
+  </div>
+  <div class="col m-4 d-5 pdp__info stack">
+    <p class="label"><a href="/landing.html#brands">Sample Brand 01</a></p>
+    <h1 class="pdp__title">Sample Product 01</h1>
+    <div><p class="price-row"><span class="pdp__price" id="p-price">&#8377;1,400</span><span class="mrp"><span class="visually-hidden">MRP </span>&#8377;2,000</span><span class="discount">30% off</span></p><p class="muted text-sm">Sample price. Inclusive of taxes (placeholder).</p></div>
+    <fieldset class="opts"><legend>Colour: <span id="colour-name">Sample Colour A</span></legend><div class="opts__row">
+      <label class="opt"><input type="radio" name="colour" value="Sample Colour A" checked><span>A</span></label>
+      <label class="opt"><input type="radio" name="colour" value="Sample Colour B"><span>B</span></label></div></fieldset>
+    <fieldset class="opts"><legend>Size <a href="#tabs" class="text-sm">Size guide (sample)</a></legend><div class="opts__row" id="sizes">
+      <label class="opt"><input type="radio" name="size" value="S"><span>S</span></label>
+      <label class="opt"><input type="radio" name="size" value="M"><span>M</span></label>
+      <label class="opt"><input type="radio" name="size" value="L"><span>L</span></label>
+      <label class="opt"><input type="radio" name="size" value="XL" disabled><span>XL<span class="visually-hidden"> (sold out)</span></span></label></div>
+      <p class="field__error" id="size-err">Select a size</p></fieldset>
+    <div class="pdp__buy"><button class="btn btn--lg btn--block" type="button" id="add">Add to bag</button><a class="btn btn--secondary btn--block" href="/cart.html">View bag</a></div>
+    <form class="field" id="pin-form" novalidate>
+      <label for="pin">Delivery pincode</label>
+      <div class="pin-row"><input class="input" id="pin" name="pin" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6-digit pincode" aria-describedby="pin-msg"><button class="btn btn--secondary" type="submit">Check</button></div>
+      <p class="pin-msg" id="pin-msg" role="status" aria-live="polite">UI only. Delivery estimates arrive with shipping integration.</p>
+    </form>
+  </div>
+</div>
+<div class="tabs" id="tabs" style="margin-top:var(--s-6)">
+  <div role="tablist" aria-label="Product information">
+    <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Details</button>
+    <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Returns</button>
+    <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1" type="button">Warranty</button>
+  </div>
+  <div role="tabpanel" id="p1" aria-labelledby="t1"><p>Sample description. Real product copy is entered by the brand.</p>
+    <table class="spec"><tbody><tr><th scope="row">Material</th><td>Sample value</td></tr><tr><th scope="row">Fit</th><td>Sample value</td></tr><tr><th scope="row">Country of origin</th><td>Sample value</td></tr></tbody></table></div>
+  <div role="tabpanel" id="p2" aria-labelledby="t2" hidden><p>Sample: return window and conditions follow the marketplace returns policy (draft, pending owner approval). Refurbished and open-box items are not sold.</p></div>
+  <div role="tabpanel" id="p3" aria-labelledby="t3" hidden><p>Sample: warranty, where applicable, is provided and honoured by the brand. 69Shop shows the brand&rsquo;s terms here. Terms pending.</p></div>
+</div>
+</div></div>
+<div class="sticky-buy" aria-label="Quick add"><span class="price">&#8377;1,400</span><button class="btn" type="button" id="add2">Add to bag</button></div>
+</main>
+<footer class="site-footer"><div class="container">
+  <div class="grid">
+    <div class="col m-4 d-4"><a class="logo" href="/landing.html">69<span>Shop</span></a><p class="muted">A curated marketplace of verified brands. (Sample copy.)</p></div>
+    <div class="col m-2 d-2"><h2>Shop</h2><ul><li><a href="/landing.html#categories">Categories</a></li><li><a href="/landing.html#brands">Brands</a></li><li><a href="/cart.html">Bag</a></li></ul></div>
+    <div class="col m-2 d-3"><h2>Help</h2><ul><li><a href="#">Returns (placeholder)</a></li><li><a href="#">Shipping (placeholder)</a></li><li><a href="#">Contact (placeholder)</a></li></ul></div>
+    <div class="col m-4 d-3"><h2>Legal</h2><ul><li><a href="#">Terms (placeholder)</a></li><li><a href="#">Privacy (placeholder)</a></li></ul></div>
+  </div>
+  <div class="site-footer__base"><span>&copy; 2026 69Shop.in. Legal and GST details: placeholder.</span><span>Sample preview, not live.</span></div>
+</div></footer>
+<p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+  function sel(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});}
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){sel(t);});t.addEventListener('keydown',function(e){var n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!n)return;var x=tabs[(i+n+tabs.length)%tabs.length];sel(x);x.focus();e.preventDefault();});});
+  var main=document.getElementById('gmain');
+  [].forEach.call(document.querySelectorAll('.gallery__thumbs button'),function(b){b.addEventListener('click',function(){[].forEach.call(document.querySelectorAll('.gallery__thumbs button'),function(o){o.setAttribute('aria-pressed',o===b);});main.className='ph'+(b.dataset.tone?' ph--tone-'+b.dataset.tone:'');});});
+  var cn=document.getElementById('colour-name');
+  [].forEach.call(document.querySelectorAll('[name=colour]'),function(r){r.addEventListener('change',function(){cn.textContent=r.value;});});
+  var err=document.getElementById('size-err');
+  function add(){var s=document.querySelector('[name=size]:checked');if(!s){err.classList.add("is-shown");document.querySelector('[name=size]').focus();return;}err.classList.remove("is-shown");window.Shop69Cart&&window.Shop69Cart.add('s1',s.value,1);document.getElementById('live').textContent='Added to bag. Bag has '+window.Shop69Cart.count()+' items.';}
+  document.getElementById('add').addEventListener('click',add);document.getElementById('add2').addEventListener('click',add);
+  [].forEach.call(document.querySelectorAll('[name=size]'),function(r){r.addEventListener('change',function(){err.classList.remove("is-shown");});});
+  var pin=document.getElementById('pin'),msg=document.getElementById('pin-msg');
+  document.getElementById('pin-form').addEventListener('submit',function(e){e.preventDefault();
+    if(!/^[1-9][0-9]{5}$/.test(pin.value)){pin.setAttribute('aria-invalid','true');msg.className='pin-msg';msg.style.color='var(--danger)';msg.textContent='Enter a valid 6-digit pincode.';return;}
+    pin.removeAttribute('aria-invalid');msg.style.color='';msg.className='pin-msg ok';msg.textContent='Sample result: delivery available to '+pin.value+'. Dates are placeholders.';});
+})();
+</script>
+</body>
+</html>

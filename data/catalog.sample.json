@@ -1,0 +1,194 @@
+{
+  "sample": true,
+  "generatedAt": "2026-12-06",
+  "brands": [
+    {
+      "slug": "sample-brand-01",
+      "name": "Sample Brand 01",
+      "story": "Sample Brand 01 is a clearly fake brand used only to test the 69Shop pre-render build. It has no real products, owners or addresses. Nothing here is real.",
+      "logo": "/assets/sample/sample-brand-01-logo.svg",
+      "heroImage": "/assets/sample/sample-brand-01-hero.svg",
+      "city": "Sample City",
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-02",
+      "name": "Sample Brand 02",
+      "story": "Sample Brand 02 is a clearly fake brand used only to test the 69Shop pre-render build. It has no real products, owners or addresses. Nothing here is real.",
+      "logo": "/assets/sample/sample-brand-02-logo.svg",
+      "heroImage": "/assets/sample/sample-brand-02-hero.svg",
+      "city": "Sample City",
+      "updatedAt": "2026-12-06"
+    }
+  ],
+  "products": [
+    {
+      "slug": "sample-brand-01-sample-tee-01",
+      "brandSlug": "sample-brand-01",
+      "name": "Sample Tee 01",
+      "description": "This is a fake tee used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 1.",
+      "category": "t-shirts",
+      "price": 49900,
+      "mrp": 79900,
+      "images": [
+        "/assets/sample/p01.svg"
+      ],
+      "inStock": true,
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-02-sample-tee-02",
+      "brandSlug": "sample-brand-02",
+      "name": "Sample Tee 02",
+      "description": "This is a fake tee used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 2.",
+      "category": "t-shirts",
+      "price": 84900,
+      "mrp": 84900,
+      "images": [
+        "/assets/sample/p02.svg"
+      ],
+      "inStock": true,
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-01-sample-tee-03",
+      "brandSlug": "sample-brand-01",
+      "name": "Sample Tee 03",
+      "description": "This is a fake tee used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 3.",
+      "category": "t-shirts",
+      "price": 119900,
+      "mrp": 149900,
+      "images": [
+        "/assets/sample/p03.svg"
+      ],
+      "inStock": true,
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-02-sample-sneaker-04",
+      "brandSlug": "sample-brand-02",
+      "name": "Sample Sneaker 04",
+      "description": "This is a fake sneaker used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 4.",
+      "category": "sneakers",
+      "price": 154900,
+      "mrp": 154900,
+      "images": [
+        "/assets/sample/p04.svg"
+      ],
+      "inStock": true,
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-01-sample-sneaker-05",
+      "brandSlug": "sample-brand-01",
+      "name": "Sample Sneaker 05",
+      "description": "This is a fake sneaker used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 5.",
+      "category": "sneakers",
+      "price": 189900,
+      "mrp": 219900,
+      "images": [
+        "/assets/sample/p05.svg"
+      ],
+      "inStock": true,
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-02-sample-sneaker-06",
+      "brandSlug": "sample-brand-02",
+      "name": "Sample Sneaker 06",
+      "description": "This is a fake sneaker used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 6.",
+      "category": "sneakers",
+      "price": 224900,
+      "mrp": 224900,
+      "images": [
+        "/assets/sample/p06.svg"
+      ],
+      "inStock": false,
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-01-sample-gadget-07",
+      "brandSlug": "sample-brand-01",
+      "name": "Sample Gadget 07",
+      "description": "This is a fake gadget used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 7.",
+      "category": "electronics",
+      "price": 259900,
+      "mrp": 289900,
+      "images": [
+        "/assets/sample/p07.svg"
+      ],
+      "inStock": true,
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-02-sample-gadget-08",
+      "brandSlug": "sample-brand-02",
+      "name": "Sample Gadget 08",
+      "description": "This is a fake gadget used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 8.",
+      "category": "electronics",
+      "price": 294900,
+      "mrp": 294900,
+      "images": [
+        "/assets/sample/p08.svg"
+      ],
+      "inStock": true,
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-01-sample-gadget-09",
+      "brandSlug": "sample-brand-01",
+      "name": "Sample Gadget 09",
+      "description": "This is a fake gadget used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 9.",
+      "category": "electronics",
+      "price": 329900,
+      "mrp": 359900,
+      "images": [
+        "/assets/sample/p09.svg"
+      ],
+      "inStock": true,
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-02-sample-lamp-10",
+      "brandSlug": "sample-brand-02",
+      "name": "Sample Lamp 10",
+      "description": "This is a fake lamp used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 10.",
+      "category": "decor",
+      "price": 364900,
+      "mrp": 364900,
+      "images": [
+        "/assets/sample/p10.svg"
+      ],
+      "inStock": true,
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-01-sample-lamp-11",
+      "brandSlug": "sample-brand-01",
+      "name": "Sample Lamp 11",
+      "description": "This is a fake lamp used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 11.",
+      "category": "decor",
+      "price": 399900,
+      "mrp": 429900,
+      "images": [
+        "/assets/sample/p11.svg"
+      ],
+      "inStock": true,
+      "updatedAt": "2026-12-06"
+    },
+    {
+      "slug": "sample-brand-02-sample-serum-12",
+      "brandSlug": "sample-brand-02",
+      "name": "Sample Serum 12",
+      "description": "This is a fake serum used to test the 69Shop build. It is not a real product and cannot be bought. Sample product number 12.",
+      "category": "skincare",
+      "price": 434900,
+      "mrp": 434900,
+      "images": [
+        "/assets/sample/p12.svg"
+      ],
+      "inStock": true,
+      "updatedAt": "2026-12-06"
+    }
+  ]
+}

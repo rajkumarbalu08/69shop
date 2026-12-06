@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>3D hero spike | 69Shop lab</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1220; --fg:#e6edf7; --muted:#9aa8bd; --glow:#38bdf8; --accent:#e0301e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.5rem; margin:0 0 16px; }
+  .stage { position:relative; width:100%; aspect-ratio:16/10; background:#0b1220; border:1px solid #1d2a44; overflow:hidden; }
+  .stage > img.poster, .stage > canvas { position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover; }
+  .stage canvas { cursor:grab; touch-action:none; opacity:0; transition:opacity 400ms; }
+  .stage canvas:active { cursor:grabbing; }
+  .stage.is-3d canvas { opacity:1; }
+  .stage.is-3d img.poster { visibility:hidden; }
+  .bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:16px; }
+  button { min-height:44px; padding:0 20px; font:600 1rem system-ui, sans-serif; border-radius:0; cursor:pointer; border:2px solid var(--fg); background:transparent; color:var(--fg); }
+  button.primary { background:var(--fg); color:var(--bg); }
+  button:focus-visible { outline:3px solid var(--glow); outline-offset:3px; }
+  [hidden] { display:none !important; }
+  #status { color:var(--muted); font-size:.9rem; }
+  .overlay-hint { position:absolute; left:12px; bottom:12px; font-size:.8rem; color:var(--muted); pointer-events:none; }
+</style>
+</head>
+<body data-surface="showroom">
+<main>
+  <h1>Atelier Runner sneaker box (procedural stand-in)</h1>
+  <div class="stage" id="stage">
+    <!-- Poster: inline SVG image (data URI, no binary assets). An <img>, not inline <svg>, because inline SVG is not an LCP candidate. -->
+    <img class="poster" id="poster" width="1600" height="1000" alt="Product poster: a rounded shoe box with red laces on a dark stage" fetchpriority="high" decoding="async" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 1000%22 width=%221600%22 height=%221000%22%3E%3Cdefs%3E%3CradialGradient id=%22bg%22 cx=%2250%25%22 cy=%2238%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%2322385f%22/%3E%3Cstop offset=%221%22 stop-color=%22%230b1220%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22top%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f3ece2%22/%3E%3Cstop offset=%221%22 stop-color=%22%23cfc3b2%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22side%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23b9ad9c%22/%3E%3Cstop offset=%221%22 stop-color=%22%238a7f70%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22sh%22 cx=%2250%25%22 cy=%2250%25%22 r=%2250%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23000%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23000%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%221600%22 height=%221000%22 fill=%22url(%23bg)%22/%3E%3Cellipse cx=%22800%22 cy=%22760%22 rx=%22520%22 ry=%2280%22 fill=%22url(%23sh)%22/%3E%3Cpath d=%22M380 450 L1050 450 L1220 360 L550 360 Z%22 fill=%22url(%23top)%22/%3E%3Cpath d=%22M380 450 L1050 450 L1050 700 L380 700 Z%22 fill=%22url(%23side)%22/%3E%3Cpath d=%22M1050 450 L1220 360 L1220 610 L1050 700 Z%22 fill=%22%237a705f%22/%3E%3Cg stroke=%22%23e0301e%22 stroke-width=%2214%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M640 440 L760 380 M720 440 L840 380 M800 440 L920 380 M880 440 L1000 380%22/%3E%3Cpath d=%22M640 380 L760 440 M720 380 L840 440 M800 380 L920 440 M880 380 L1000 440%22 transform=%22translate(0 0)%22 opacity=%22.0%22/%3E%3C/g%3E%3Ctext x=%22800%22 y=%22880%22 fill=%22%23e6edf7%22 font-family=%22system-ui,sans-serif%22 font-size=%2256%22 font-weight=%22600%22 text-anchor=%22middle%22%3EAtelier Runner%3C/text%3E%3C/svg%3E">
+    <canvas id="gl" aria-label="Interactive 3D view. Drag to rotate." tabindex="0" hidden></canvas>
+    <div class="overlay-hint" id="hint" hidden>Drag to rotate</div>
+  </div>
+  <div class="bar">
+    <button class="primary" id="view3d" type="button">View in 3D</button>
+    <button id="kill" type="button" hidden>Turn off 3D</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+</main>
+<script type="module" src="./showroom.js"></script>
+</body>
+</html>

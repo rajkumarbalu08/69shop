@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>69Shop landing (sample)</title>
+<meta name="description" content="69Shop landing page design preview with sample content.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,400&family=Inter+Tight:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/pages.css">
+<script src="/js/nav.js" defer></script>
+<script src="/js/cart.js" defer></script>
+<script src="/js/landing.js" defer></script>
+</head>
+<body data-surface="swiss">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="sample-bar">Design preview. All brands, products, prices and claims are SAMPLE placeholders.</div>
+<header class="site-header"><div class="container">
+  <div class="site-header__bar">
+    <a class="logo" href="/landing.html" aria-label="69Shop home">69<span>Shop</span></a>
+    <div class="bar-end">
+      <a class="nav-cart" href="/cart.html" aria-label="Bag">Bag <span class="nav-cart__n" data-n="0">0</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">Menu</button>
+    </div>
+  </div>
+  <nav class="site-header__nav" id="site-menu" aria-label="Main">
+    <ul class="site-menu">
+      <li><a href="/landing.html#categories">Categories</a></li>
+      <li><a href="/landing.html#brands">Brands</a></li>
+      <li><a href="/landing.html#new">New arrivals</a></li>
+      <li><a href="/cart.html">Bag</a></li>
+    </ul>
+  </nav>
+</div></header>
+<main id="main">
+<section class="hero" aria-labelledby="h1"><div class="container"><div class="grid">
+  <div class="col m-5 d-7">
+    <p class="label">Sample / Brands-only marketplace</p>
+    <h1 id="h1">Only verified brands.</h1>
+    <p class="hero__lede">Sample line: curated, genuine, delivered across India.</p>
+    <p class="hero__cta cluster"><a class="btn btn--lg" href="#new">Shop new arrivals</a><a class="btn btn--secondary btn--lg" href="#categories">Browse categories</a></p>
+  </div>
+  <div class="col m-3 d-5"><div class="poster" role="img" aria-label="Sample poster block. A 3D hero may replace this later."><span class="label">Poster / 3D hero slot</span><span class="poster__num" aria-hidden="true">69</span><span class="poster__tag"><span class="label">Sample</span><span class="label">01 / 05</span></span></div></div>
+</div></div></section>
+
+<section class="brands sec" id="brands" data-surface="atelier" aria-labelledby="h-brands"><div class="container">
+  <p class="label">Featured brands / sample</p>
+  <h2 id="h-brands">Made by people who sign their work</h2>
+  <ul class="brand-row" role="list"><li data-reveal><article class="brand-card"><div class="brand-card__media"><span class="ph ph--tone-3"></span></div><h3 class="brand-card__name"><a class="card-link" href="/product.html">Sample Brand 01</a></h3><p class="brand-card__meta">Sample tagline, Clothing</p></article></li><li data-reveal><article class="brand-card"><div class="brand-card__media"><span class="ph ph--tone-2"></span></div><h3 class="brand-card__name"><a class="card-link" href="/product.html">Sample Brand 02</a></h3><p class="brand-card__meta">Sample tagline, Footwear</p></article></li><li data-reveal><article class="brand-card"><div class="brand-card__media"><span class="ph ph--tone-3"></span></div><h3 class="brand-card__name"><a class="card-link" href="/product.html">Sample Brand 03</a></h3><p class="brand-card__meta">Sample tagline, Beauty and Grooming</p></article></li><li data-reveal><article class="brand-card"><div class="brand-card__media"><span class="ph ph--tone-2"></span></div><h3 class="brand-card__name"><a class="card-link" href="/product.html">Sample Brand 04</a></h3><p class="brand-card__meta">Sample tagline, Home and Living</p></article></li></ul>
+</div></section>
+
+<section class="sec" id="categories" aria-labelledby="h-cat"><div class="container">
+  <div class="section-head"><span class="section-head__num" aria-hidden="true">05</span><h2 id="h-cat">Categories</h2></div>
+  <ul class="index-list"><li><a href="#new"><span class="index-list__no">01</span><span class="index-list__title">Clothing</span><span class="index-list__meta">Sample count</span></a></li><li><a href="#new"><span class="index-list__no">02</span><span class="index-list__title">Footwear</span><span class="index-list__meta">Sample count</span></a></li><li><a href="#new"><span class="index-list__no">03</span><span class="index-list__title">Beauty and Grooming</span><span class="index-list__meta">Sample count</span></a></li><li><a href="#new"><span class="index-list__no">04</span><span class="index-list__title">Home and Living</span><span class="index-list__meta">Sample count</span></a></li><li><a href="#new"><span class="index-list__no">05</span><span class="index-list__title">Electronics</span><span class="index-list__meta">Sample count</span></a></li></ul>
+</div></section>
+
+<section class="sec" id="new" aria-labelledby="h-new"><div class="container">
+  <div class="section-head"><span class="section-head__num" aria-hidden="true">08</span><h2 id="h-new">New arrivals</h2></div>
+  <ul class="pgrid" role="list"><li><article class="product-card"><div class="product-card__media"><span class="ph ph--tone-3"></span><span class="badge">New</span></div><p class="label product-card__brand">Sample Brand 01</p><h3 class="product-card__title"><a class="card-link" href="/product.html">Sample Product 01</a></h3><p class="price-row"><span class="price">&#8377; ---</span><span class="mrp">MRP &#8377; ---</span></p><button class="btn btn--secondary" type="button" data-quick-add="s1" aria-label="Add Sample Product 01 to bag">Add to bag</button></article></li><li><article class="product-card"><div class="product-card__media"><span class="ph ph--tone-2"></span><span class="badge">New</span></div><p class="label product-card__brand">Sample Brand 02</p><h3 class="product-card__title"><a class="card-link" href="/product.html">Sample Product 02</a></h3><p class="price-row"><span class="price">&#8377; ---</span><span class="mrp">MRP &#8377; ---</span></p><button class="btn btn--secondary" type="button" data-quick-add="s2" aria-label="Add Sample Product 02 to bag">Add to bag</button></article></li><li><article class="product-card"><div class="product-card__media"><span class="ph ph--tone-3"></span></div><p class="label product-card__brand">Sample Brand 03</p><h3 class="product-card__title"><a class="card-link" href="/product.html">Sample Product 03</a></h3><p class="price-row"><span class="price">&#8377; ---</span><span class="mrp">MRP &#8377; ---</span></p><button class="btn btn--secondary" type="button" data-quick-add="s3" aria-label="Add Sample Product 03 to bag">Add to bag</button></article></li><li><article class="product-card"><div class="product-card__media"><span class="ph ph--tone-2"></span></div><p class="label product-card__brand">Sample Brand 04</p><h3 class="product-card__title"><a class="card-link" href="/product.html">Sample Product 04</a></h3><p class="price-row"><span class="price">&#8377; ---</span><span class="mrp">MRP &#8377; ---</span></p><button class="btn btn--secondary" type="button" data-quick-add="s4" aria-label="Add Sample Product 04 to bag">Add to bag</button></article></li><li><article class="product-card"><div class="product-card__media"><span class="ph ph--tone-3"></span></div><p class="label product-card__brand">Sample Brand 01</p><h3 class="product-card__title"><a class="card-link" href="/product.html">Sample Product 05</a></h3><p class="price-row"><span class="price">&#8377; ---</span><span class="mrp">MRP &#8377; ---</span></p><button class="btn btn--secondary" type="button" data-quick-add="s1" aria-label="Add Sample Product 05 to bag">Add to bag</button></article></li><li><article class="product-card"><div class="product-card__media"><span class="ph ph--tone-2"></span></div><p class="label product-card__brand">Sample Brand 02</p><h3 class="product-card__title"><a class="card-link" href="/product.html">Sample Product 06</a></h3><p class="price-row"><span class="price">&#8377; ---</span><span class="mrp">MRP &#8377; ---</span></p><button class="btn btn--secondary" type="button" data-quick-add="s2" aria-label="Add Sample Product 06 to bag">Add to bag</button></article></li><li><article class="product-card"><div class="product-card__media"><span class="ph ph--tone-3"></span></div><p class="label product-card__brand">Sample Brand 03</p><h3 class="product-card__title"><a class="card-link" href="/product.html">Sample Product 07</a></h3><p class="price-row"><span class="price">&#8377; ---</span><span class="mrp">MRP &#8377; ---</span></p><button class="btn btn--secondary" type="button" data-quick-add="s3" aria-label="Add Sample Product 07 to bag">Add to bag</button></article></li><li><article class="product-card"><div class="product-card__media"><span class="ph ph--tone-2"></span></div><p class="label product-card__brand">Sample Brand 04</p><h3 class="product-card__title"><a class="card-link" href="/product.html">Sample Product 08</a></h3><p class="price-row"><span class="price">&#8377; ---</span><span class="mrp">MRP &#8377; ---</span></p><button class="btn btn--secondary" type="button" data-quick-add="s4" aria-label="Add Sample Product 08 to bag">Add to bag</button></article></li></ul>
+</div></section>
+
+<section class="trust" aria-label="Why shop here"><div class="container"><ul role="list">
+  <li><span class="trust__no" aria-hidden="true">01</span><h3>Genuine</h3><p class="muted">Sample: every seller is a verified brand.</p></li>
+  <li><span class="trust__no" aria-hidden="true">02</span><h3>Returns</h3><p class="muted">Sample: return window per category. Policy pending.</p></li>
+  <li><span class="trust__no" aria-hidden="true">03</span><h3>Secure</h3><p class="muted">Sample: protected checkout. Gateway pending.</p></li>
+</ul></div></section>
+
+<section class="editorial sec" data-surface="atelier" aria-labelledby="h-ed"><div class="container"><div class="grid">
+  <div class="col m-4 d-6"><p class="label">Editorial / sample</p><h2 id="h-ed">A sample story about one brand</h2><p>Placeholder paragraph. Real editorial copy will be written with each brand and approved by the owner.</p><p><a class="btn btn--secondary" href="/product.html">Read the sample story</a></p></div>
+  <div class="col m-4 d-6"><div class="editorial__media"><span class="ph ph--tone-2"></span></div></div>
+</div></div></section>
+</main>
+<footer class="site-footer"><div class="container">
+  <div class="grid">
+    <div class="col m-4 d-4"><a class="logo" href="/landing.html">69<span>Shop</span></a><p class="muted">A curated marketplace of verified brands. (Sample copy.)</p></div>
+    <div class="col m-2 d-2"><h2>Shop</h2><ul><li><a href="/landing.html#categories">Categories</a></li><li><a href="/landing.html#brands">Brands</a></li><li><a href="/cart.html">Bag</a></li></ul></div>
+    <div class="col m-2 d-3"><h2>Help</h2><ul><li><a href="#">Returns (placeholder)</a></li><li><a href="#">Shipping (placeholder)</a></li><li><a href="#">Contact (placeholder)</a></li></ul></div>
+    <div class="col m-4 d-3"><h2>Legal</h2><ul><li><a href="#">Terms (placeholder)</a></li><li><a href="#">Privacy (placeholder)</a></li></ul></div>
+  </div>
+  <div class="site-footer__base"><span>&copy; 2026 69Shop.in. Legal and GST details: placeholder.</span><span>Sample preview, not live.</span></div>
+</div></footer>
+<p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
+</body>
+</html>
