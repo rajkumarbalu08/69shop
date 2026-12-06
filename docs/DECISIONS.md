@@ -110,3 +110,38 @@ Owner approved; the owner must upgrade to Blaze in the Firebase console themselv
 - `firestore`: `rules` -> `firestore.rules`, `indexes` -> `firestore.indexes.json`.
 Why: SEO URLs and caching (D3), money logic server-side (D2, D8), rules and indexes only take effect when wired in.
 **WARNING:** deploying `firestore.rules` to the live project replaces the rules currently serving existing customer data; a strict default-deny set can lock out or break existing collections and users. Before any rules deploy: (1) export and back up the CURRENT live rules (`firebase firestore:rules` / console copy, saved to a dated file outside the repo); (2) inventory existing collections and who reads them; (3) pass all emulator cases in DATA-MODEL.md plus cases for existing live data; (4) deploy to a staging/preview first if possible; (5) Derek and owner explicit go before live. Rollback = re-deploy the backed-up rules.
+
+## D12 (2026-12-06) Use a NEW NAMED Firestore database (e.g. `shop2`) in project shop69-1. Status: PROPOSED, owner to confirm
+**Fact:** the live project `shop69-1` already contains data, rules and indexes from an earlier platform in the `(default)` database: `orders`, `products`, `transactions`, `sellerVerification`, `withdrawals`, `reviews`, `returnRequests`, `notifications` and about 20 more collections. Our schema (DATA-MODEL.md) reuses `orders` and `products` with a different shape; sharing one database would collide on documents, rules and indexes.
+
+**Proposal:** create a named database `shop2` (Blaze already enabled, D11) in the same project. The new shop has its own rules and indexes there. The `(default)` database, its data, rules and indexes are left untouched.
+
+**firebase.json (planned sprint-2 change, NOT edited now; Dax applies after Derek sign-off):** convert `firestore` to an array:
+`"firestore": [ { "database": "shop2", "rules": "firestore.rules", "indexes": "firestore.indexes.json" } ]`. Do not add a `(default)` entry, so `firebase deploy` never overwrites the old rules/indexes. Create the database first (`firebase firestore:databases:create shop2 --location <same region as needed>`; location is permanent, choose `asia-south1` (Mumbai) unless the owner says otherwise). Deploy only with `--only firestore:shop2`.
+
+**Client SDK:** `import { getFirestore } from 'firebase/firestore'; const db = getFirestore(app, 'shop2');`. Admin SDK / Functions: `getFirestore(app, 'shop2')` (firebase-admin v11.10+/v12). Emulator and rule tests: run against the named database id in `firebase.json` emulator config. The export script must also target `shop2`.
+
+**Pros**
+- No collision of `orders`/`products`, and no risk of breaking existing customers' rules or data (answers the D11 WARNING).
+- Clean rules, indexes and data model; independent deploys and rollback; can be deleted/reset without touching old data.
+- Same project means one Auth, one billing, one Hosting; no new project to set up.
+
+**Cons**
+- Named databases are billed and quota-ed separately in the same project; slightly more setup (create, region fixed forever).
+- Every SDK call, script, function and emulator test must pass `'shop2'`; forgetting it silently hits `(default)`.
+- Rules, indexes, backups/exports are per database; Cloud Functions Firestore triggers must specify the database.
+- Cross-database queries/joins are not possible; any shared data must be copied.
+- Old platform's Cloud Functions/rules may still run on the project; need to inventory them so they do not clash with our Functions names or Auth claims.
+
+**Alternative rejected for now:** a brand new Firebase project (cleanest isolation, but new Auth users, new billing and DNS/hosting changes) or prefixed collection names in `(default)` (still shares rules and risks collisions). Owner can pick these instead.
+
+**Migration question for existing customers/accounts (owner must answer):**
+- **Firebase Auth users are project-wide and shared across databases.** Existing customers of the old platform could sign in to the new shop with the same accounts, and our rules treat any signed-in user as `shopper`. Custom claims (`role`, `brandId`) are also project-wide: check the old platform does not already use a `role` claim (an old `admin` or `seller` claim could grant unintended rights in our rules).
+- Do the owners want old customers to carry over (order history, addresses)? Default: NO, the new shop starts fresh; old data stays in `(default)`.
+- Is the earlier platform still live and serving customers? If yes, its sign-in and email templates share the same Auth settings and authorised domains.
+- Sellers in `sellerVerification`: do any of them become brands here? If so, admin creates new brand accounts (invite-only, D9).
+- Need an inventory of existing Auth users, claims and live rules (backup first, see D11 steps 1-2) before any deploy.
+
+**Updated D11 deploy rule:** with D12 accepted, rules/index deploys target only `firestore:shop2`; the WARNING about replacing live rules then applies only if the owner rejects D12.
+
+**Owner to confirm:** accept `shop2`? database id name and region? is the old platform still live, and should old users/data carry over?

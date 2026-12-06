@@ -33,6 +33,9 @@ respect `prefers-reduced-motion` and stay fast on mid-range Android.
 | **Bruno** | Bug Tracker | triage, severity, verify fixes |
 | **Sofia** | SEO Builder | meta, schema, sitemap, speed |
 | **Blake** | Blog Manager | content calendar, posts |
+| **Ethan** | Senior Full-Stack Engineer | build pipeline, pre-render, pages, integration |
+| **Priya** | Senior Backend + Payments Engineer | Functions, Razorpay, rules, security |
+| **Kai** | Senior Creative + 3D Developer | 3D showroom, motion, transitions |
 
 ## Milestones (today = 6 Dec 2026)
 | Dates | Phase | Gate |

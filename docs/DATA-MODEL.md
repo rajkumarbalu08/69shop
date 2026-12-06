@@ -1,6 +1,6 @@
 # 69Shop.in: Firestore data model (S1-04, Derek, 6 Dec 2026)
 
-Implements DECISIONS D4 and D6. **Status: DRAFT.** `firestore.rules` and `firestore.indexes.json` at the repo root are NOT referenced by `firebase.json`, so they have **no live effect** and nothing is deployed. Wiring them in needs Derek's approval and Dax (see D3/D6).
+Implements DECISIONS D4 and D6. **Status: DRAFT.** NOTE (D12, PROPOSED): live project `shop69-1` already holds an earlier platform's `orders`, `products` etc. in the default database; this schema is intended for a NEW named database (e.g. `shop2`), so the names below do not collide. `firestore.rules` and `firestore.indexes.json` at the repo root are NOT referenced by `firebase.json`, so they have **no live effect** and nothing is deployed. Wiring them in needs Derek's approval and Dax (see D3/D6).
 
 ## 1. Conventions
 - Money: **integer paise** everywhere (Rs 999 = 99900). Seed templates use rupees and the script converts.
@@ -12,12 +12,24 @@ Implements DECISIONS D4 and D6. **Status: DRAFT.** `firestore.rules` and `firest
 **users/{uid}**: email string, name string, role string (mirror of claim, informational), brandId string?, createdAt ts.
 **brands/{brandId}**: slug string, name string, story string (<=5000), heroImage string, logo string, status `pending|active|suspended`, ownerUid string, city string, policy map {shipping, returns}, createdAt ts, updatedAt ts.
 **brands/{brandId}/private/details** (D10): gstin string? (15 chars), updatedAt ts. Readable and writable only by that brand's owner (claim brandId == id) and admin. Never in the export, never public. More private fields (bank, PAN) may go here later.
-**products/{productId}**: brandId string, slug string, name string, description string, category string, price int (paise), mrp int (paise, >= price), images string[] (<=10), variants map[] {sku string, size string, stock int}, status `draft|active`, model3d map? {url, posterUrl}, createdAt ts, updatedAt ts.
+**products/{productId}**: brandId string, slug string, name string, description string, category string (leaf slug), price int (paise), mrp int (paise, >= price), images string[] (<=10), variants map[] {sku string, size string, stock int}, status `draft|active`, model3d map? {url, posterUrl}, specs map? (see 2a), warranty map? (see 2a), gstRate number? (see 2a), createdAt ts, updatedAt ts.
 **carts/{uid}**: items map[] {productId, sku, qty int}, updatedAt ts. Doc ID = uid.
 **checkouts/{id}**: uid string, address map, total int (paise), currency `INR`, razorpayOrderId string, status `created|paid|failed`, createdAt ts. Functions only.
 **orders/{orderId}**: checkoutId string, uid string, brandId string, items map[] {productId, sku, name, price int, qty int}, subtotal int, shipping int, total int, status `placed|paid|packed|shipped|delivered|cancelled`, tracking map? {carrier, number}, address map (snapshot), createdAt ts, updatedAt ts.
 **featured/home**: productIds string[], brandIds string[]. Admin writes, public read.
 **applications/{id}** (Should): brandName, contactName, email, phone, city, note, createdAt. Create by signed-in user, admin reads.
+
+## 2a. Product data for electronics and gadgets (rev 2, 2026-12-06; DRAFT, owner questions open)
+The catalog now includes Electronics and Advanced Gadgets (docs/CATEGORIES.md). New optional fields on `products/{productId}`; fashion products leave them empty. All additive, so no migration, and `validProduct` in firestore.rules needs no change now (type checks to be added in sprint 2).
+- **`specs`** map<string, string|number|bool>: free key-value specs shown in a spec table and as Product JSON-LD `additionalProperty`. Examples: `{ "Battery": "5000 mAh", "Bluetooth": "5.3", "Weight (g)": 48, "Water resistance": "IP67" }`. Max about 40 keys, key <= 40 chars, value <= 200 chars. Recommended keys per category live in `data/categories.json` so the brand form can prompt for them.
+- **`warranty`** map: `{ months int (0 = none), type "brand"|"seller"|"none", provider string, termsUrl string?, claimContact string? }`. Shown on the product page; required for electronics categories, enforced by admin review, not rules.
+- **`gstRate`** number: percent as a number (0, 3, 5, 12, 18, 28), per product, since electronics and apparel differ; default stays unset until the owner settles the GST model (D10). Prices remain GST-inclusive display unless the owner decides otherwise. Orders should snapshot `gstRate` per item once invoicing is built.
+- **Compliance (BIS / WPC / e-waste):** store proof, not just a flag: `compliance` map? `{ bis string?, wpc string?, eprAuthorised bool? , notes string? }` (BIS registration, wireless approval for radio devices, e-waste/battery rules). Kept admin-readable; public page may show a badge only after admin verification. Could be moved to a private subdoc if brands consider it sensitive.
+- **Returns policy:** brand-level `policy.returns` exists; electronics need a per-product override `returnPolicy` map? `{ windowDays int, type "return"|"replace-only"|"none", conditions string }` (sealed-box, DOA, no returns on opened hygiene items).
+- Identification: `gtin`/`model` string? and `mpn` for Product JSON-LD and dedupe. Used only if brands supply them.
+- Variants for electronics are colour/storage/RAM: generalise `variants[]` to `{sku, size?, attrs map?, stock}` (e.g. `attrs: {colour, storage}`) so non-size options fit. Open: do this now or only when the first electronics brand is confirmed.
+
+**Open owner questions (mark for answer):** (1) who is warranty-responsible, brand or marketplace? (2) GST rate and invoicing for electronics (ties to D10). (3) proof of BIS/WPC from each brand, and who verifies? (4) electronics returns policy (replace-only? DOA window?). (5) are refurbished/open-box items allowed? (6) shipping insurance or serial-number capture for high-value items?
 
 ## 3. Brand to orders split
 1. Client calls a Function to start checkout; Function reads the cart, **re-reads current prices from `products`**, computes total, creates `checkouts/{id}` and a Razorpay order.

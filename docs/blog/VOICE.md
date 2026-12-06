@@ -39,3 +39,10 @@ game-changer, revolutionary, world-class, best-in-class, cutting-edge, unleash, 
 - Length: 500-900 words. Guides may reach 1,200.
 - Each post ends with one clear next step (a brand page, a category, the directory).
 - Spelling: British/Indian English (colour, cheque). Dates: 23 Dec 2026. Currency: Rs 1,499 or the rupee sign, consistently.
+
+## Per-theme tone (the blog covers Fashion, Electronics, Advanced Gadgets)
+Same principles everywhere. Only the register shifts.
+- **Fashion: editorial.** Sensory and specific (fabric, cut, occasion), opinionated, the dry aside lives here. Still no hype words and no invented brand history.
+- **Electronics: precise and plain-spoken.** Short, literal sentences. Define every term the first time (e.g. "codec: the method used to compress audio over Bluetooth"). Tell the reader what to check on a product page. Humour is light or absent.
+- **Advanced gadgets: precise and plain-spoken, jargon explained.** Say what it does for the reader before how it works. Be candid about limits ("check phone compatibility first"). No future-tech excitement and no "smart" as an adjective of praise.
+- **Spec rules (electronics and gadgets):** no figure (hours, watts, ratings, accuracy, price) without a listing or brand source; otherwise `[VERIFY]`. No medical or health-outcome claims. No "best", "fastest", "most accurate". Compare categories and features, never named rival brands.
