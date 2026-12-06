@@ -1,0 +1,6 @@
+{
+  "siteUrl": "https://69shop.in",
+  "routes": [
+    { "path": "/" }
+  ]
+}
