@@ -22,9 +22,9 @@
     <div class="auth__card">
       <p class="label">Account</p>
       <h1 class="auth__h">Sign in</h1>
-      <p class="auth__note" data-auth-note>Sign-in opens at launch.</p>
+      <p class="auth__note" id="auth-note" data-auth-note>Sign-in opens at launch.</p>
 
-      <button class="btn btn--secondary btn--block auth__google" type="button" id="google-btn" data-auth-gate disabled aria-disabled="true" aria-describedby="auth-status">
+      <button class="btn btn--secondary btn--block auth__google" type="button" id="google-btn" data-auth-gate disabled aria-disabled="true" aria-describedby="auth-note">
         Continue with Google
       </button>
 
@@ -33,15 +33,15 @@
       <form class="auth__form" id="signin-form" novalidate>
         <div class="field">
           <label for="si-email">Email</label>
-          <input class="input" id="si-email" name="email" type="email" autocomplete="email" inputmode="email" data-auth-gate disabled aria-disabled="true" aria-describedby="si-error">
+          <input class="input" id="si-email" name="email" type="email" autocomplete="email" inputmode="email" data-auth-gate disabled aria-disabled="true" aria-describedby="auth-note si-error">
         </div>
         <div class="field">
           <label for="si-pass">Password</label>
-          <input class="input" id="si-pass" name="password" type="password" autocomplete="current-password" data-auth-gate disabled aria-disabled="true" aria-describedby="si-error">
+          <input class="input" id="si-pass" name="password" type="password" autocomplete="current-password" data-auth-gate disabled aria-disabled="true" aria-describedby="auth-note si-error">
         </div>
         <p class="auth__error" id="si-error" aria-live="assertive"></p>
         <p class="auth__status visually-hidden" id="auth-status" aria-live="polite"></p>
-        <button class="btn btn--block" type="submit" data-auth-gate disabled aria-disabled="true">Sign in</button>
+        <button class="btn btn--block" type="submit" data-auth-gate disabled aria-disabled="true" aria-describedby="auth-note">Sign in</button>
       </form>
 
       <p class="auth__later muted">Sign-in with a phone code comes later.</p>

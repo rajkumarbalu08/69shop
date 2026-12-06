@@ -13,7 +13,7 @@ if (!fs.existsSync(DIST)) { console.error('dist not found: ' + DIST); process.ex
 // utility pages that are not part of the site tree: 404, the 3D lab, the duplicate landing page, and the sign-in screen
 // the 3D lab page is a standalone experiment with no site header by design
 const HEADERLESS = new Set(['/lab/showroom.html']);
-const BREADCRUMB_EXCEPTIONS = new Set(['/404.html', '/lab/showroom.html', '/landing.html', '/account/sign-in.html']);
+const BREADCRUMB_EXCEPTIONS = new Set(['/404.html', '/lab/showroom.html', '/landing.html', '/account/sign-in/index.html']);
 const MAX_TOP = 8;
 const NOINDEX_PREFIXES = ['/account/', '/cart', '/checkout'];
 

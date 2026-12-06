@@ -1,10 +1,19 @@
+<script>document.documentElement.classList.add("js")</script>
 <header class="hdr" id="site-header">
   <div class="hdr__bar container">
     <a class="hdr__logo" href="/" aria-label="69Shop home">69<span>Shop</span></a>
 
     <nav class="hdr__nav" aria-label="Main">
       <ul class="hdr__links" role="list">
-        <li><button class="hdr__link hdr__cats" type="button" aria-expanded="false" aria-controls="hdr-mega">Categories</button></li>
+        <li><button class="hdr__link hdr__cats" type="button" aria-expanded="false" aria-controls="hdr-mega">Categories</button>
+<!-- Categories panel: disclosure, not role=menu. Sits right after its button so Tab enters it; positioned against .hdr. Items injected by the build. -->
+  <div class="hdr__mega" id="hdr-mega" hidden>
+    <div class="container">
+      <ul class="mega" role="list">
+        {{CATEGORY_MEGA_ITEMS}}
+      </ul>
+    </div>
+  </div></li>
         <li><a class="hdr__link" href="/brands/">Brands</a></li>
         <li><a class="hdr__link" href="/new/">New arrivals</a></li>
       </ul>
@@ -18,18 +27,9 @@
 
     <div class="hdr__end">
       <button class="hdr__icon hdr__searchtoggle" type="button" aria-expanded="false" aria-controls="hdr-search" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
-      <div class="hdr__acct" data-account><a class="hdr__link" href="/account/sign-in">Sign in</a></div>
+      <div class="hdr__acct" data-account><a class="hdr__link" href="/account/sign-in/">Sign in</a></div>
       <a class="hdr__link hdr__bag" href="/cart.html">Bag<span class="hdr__count" data-bag-count>0</span><span class="visually-hidden"> items</span></a>
       <button class="hdr__link hdr__menubtn" type="button" aria-expanded="false" aria-controls="hdr-drawer">Menu</button>
-    </div>
-  </div>
-
-  <!-- Desktop Categories panel: disclosure, not role=menu. Items injected by the build. -->
-  <div class="hdr__mega" id="hdr-mega" hidden>
-    <div class="container">
-      <ul class="mega" role="list">
-        {{CATEGORY_MEGA_ITEMS}}
-      </ul>
     </div>
   </div>
 
@@ -56,7 +56,7 @@
       </ul>
       <h2 class="drawer__h label">Account</h2>
       <ul class="drawer__list" role="list" data-account-drawer>
-        <li><a href="/account/sign-in">Sign in</a></li>
+        <li><a href="/account/sign-in/">Sign in</a></li>
       </ul>
       <ul class="drawer__list drawer__list--more" role="list">
         <li><a href="/cart.html">Bag <span class="hdr__count" data-bag-count>0</span><span class="visually-hidden"> items</span></a></li>

@@ -14,10 +14,10 @@
   function bagCount() {
     try {
       var v = JSON.parse(localStorage.getItem('shop69.cart.v1') || '[]');
-      return Array.isArray(v) ? v.reduce(function (a, l) { return a + (l && l.qty > 0 ? +l.qty : 0); }, 0) : 0;
+      return Array.isArray(v) ? v.reduce(function (a, l) { return a + (l && Number.isInteger(l.qty) && l.qty > 0 ? l.qty : 0); }, 0) : 0;   /* whole positive integers only */
     } catch (e) { return 0; }
   }
-  function paintBag() { var n = bagCount(); $$('[data-bag-count]').forEach(function (el) { el.textContent = n; el.setAttribute('data-n', n); }); }
+  function paintBag() { var n = bagCount(); $$('[data-bag-count]').forEach(function (el) { el.textContent = n > 99 ? '99+' : n; el.setAttribute('data-n', n); }); }
   paintBag();
   window.addEventListener('storage', function (e) { if (!e.key || e.key === 'shop69.cart.v1') paintBag(); });
   window.addEventListener('pageshow', paintBag);
@@ -142,7 +142,14 @@
       var d = /[?&]demo=(in|brand|admin)(?:&|$)/.exec(location.search);
       if (d) auth = { state: 'in', role: d[1] === 'in' ? 'shopper' : d[1], name: 'Demo Shopper' };
       var box = $('[data-account]', hdr), dr = $('[data-account-drawer]', hdr);
-      if (!auth || auth.state !== 'in') return;   /* keep the plain Sign in links from the HTML */
+      /* Signed out (or no auth yet): restore the plain Sign in links, so a later sign-out reverts the header. */
+      if (!auth || auth.state !== 'in') {
+        if (box) { box.textContent = ''; var a = mk('a', 'hdr__link', 'Sign in'); a.href = '/account/sign-in/'; box.appendChild(a); }
+        if (dr) { dr.textContent = ''; entry({ t: 'Sign in', h: '/account/sign-in/' }, dr); }
+        return;
+      }
+      /* BUG-009 note: Orders, Profile, Brand dashboard and Admin pages do not exist yet. These links only render for
+         state 'in', which today only happens in the ?demo= QA preview, until real sign-in (auth.js) exists. */
       var list = items(auth);
       if (box) {
         box.textContent = '';
@@ -159,7 +166,8 @@
       if (dr) { dr.textContent = ''; list.forEach(function (it) { entry(it, dr); }); }
     }
     renderAccount();
-    doc.addEventListener('shop69:auth', renderAccount);   /* auth.js may dispatch after SHOP_AUTH is set */
+    doc.addEventListener('shop69:auth', renderAccount);
+    window.addEventListener('shop-auth', renderAccount);   /* auth.js dispatches this on window whenever SHOP_AUTH changes */   /* auth.js may dispatch after SHOP_AUTH is set */
   }
 
   /* ---------- sign-in gate: controls stay disabled until auth.js sets window.SHOP_AUTH_LIVE = true ---------- */
@@ -171,4 +179,5 @@
   gate();
   window.addEventListener('load', gate);
   doc.addEventListener('shop69:auth', gate);
+  window.addEventListener('shop-auth', gate);
 })();

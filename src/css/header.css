@@ -54,7 +54,7 @@
 
 /* Drawer (mobile) */
 .hdr__scrim { position: fixed; inset: 0; z-index: var(--z-overlay); background: rgb(10 10 10 / .55); }
-.hdr__drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-modal); width: min(24rem, 100%); display: block; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-left: var(--border-strong) solid var(--fg); padding-bottom: var(--s-5); }
+.hdr__drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-modal); width: min(24rem, 88vw); display: block; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-left: var(--border-strong) solid var(--fg); padding-bottom: var(--s-5); }
 .hdr__scrim[hidden], .hdr__drawer[hidden] { display: none; }
 .hdr__drawer:not([hidden]) { animation: hdr-slide var(--t-fast) var(--ease-out); }
 @keyframes hdr-slide { from { transform: translateX(100%); } to { transform: none; } }
@@ -84,3 +84,10 @@ html.hdr-lock { overflow: hidden; padding-right: var(--hdr-sbw, 0px); }
 }
 @media (min-width: 64em) { .hdr__link { padding: 0 var(--s-3); font-size: var(--fs-base); } .hdr__logo { margin-right: var(--s-4); } }
 @media (prefers-reduced-motion: reduce) { .hdr__drawer:not([hidden]) { animation: none; } }
+
+/* No JS (html lacks .js, set by the inline script in the header partial): mobile gets the drawer content as a plain static block */
+@media (max-width: 56.2475em) {
+  html:not(.js) .hdr { position: static; }
+  html:not(.js) .hdr__menubtn, html:not(.js) .hdr__searchtoggle, html:not(.js) .drawer__close { display: none; }
+  html:not(.js) .hdr__drawer[hidden] { display: block; position: static; width: auto; border: 0; border-top: var(--border); padding-bottom: var(--s-3); overflow: visible; }
+}
