@@ -25,6 +25,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background:var(--night)}
 body{margin:0;background:var(--night);color:var(--text);font:400 15px/1.55 var(--font-body);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
@@ -129,6 +130,8 @@ canvas{display:block;width:100%;height:auto;cursor:default}
 .banner .row2{display:flex;gap:8px;flex-wrap:wrap}
 /* levels, hub, offers */
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
+.conn{font:400 11.5px var(--font-mono);color:var(--soft)}
+.conn.bad{color:var(--bad)}.conn.ok{color:var(--ok)}
 .tab{background:var(--panel);border:1px solid var(--line);padding:9px 16px;cursor:pointer;display:flex;gap:10px;align-items:baseline;border-radius:2px}
 .tab:hover{border-color:var(--screen)}
 .tab[aria-pressed="true"]{background:var(--panel-2);border-color:var(--screen)}
@@ -195,10 +198,12 @@ ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:6px}
         <div id="mTitle"></div>
         <div class="meta" id="mAtt"></div>
         <div id="mBanner"></div>
+        <div class="conn" id="conn" role="status"></div>
       </header>
       <div class="ctl">
         <button class="btn" id="replay" disabled>Replay</button>
         <button class="btn" id="dl" disabled>Download transcript</button>
+        <button class="btn" id="reloadM" type="button">Reload meetings</button>
       </div>
       <div class="tx" id="tx" aria-live="polite"></div>
     </aside>
@@ -641,18 +646,21 @@ function selectMeeting(id,opts){
   if(!S.db)return;
   if(m.status==='live'&&m.mode==='quick')watchLock(id);
   var seen={};
-  S.evUnsub=S.db.collection('meetings/'+id+'/events').orderBy('seq').onSnapshot(function(snap){
+  S.evUnsub=S.db.collection('meetings/'+id+'/events').onSnapshot(function(snap){
+    if(S.evFirst&&snap.empty&&snap.metadata&&snap.metadata.fromCache)return;
     var first=S.evFirst;S.evFirst=false;
-    if(first){S.events=snap.docs.map(function(d){S.seenIds[d.id]=1;return d.data()});cacheSet('ev.'+id,S.events.slice(-150));
+    if(first){S.events=snap.docs.map(function(d){S.seenIds[d.id]=1;return d.data()}).sort(function(a,b){return (a.seq||0)-(b.seq||0)});cacheSet('ev.'+id,S.events.slice(-150));
       $('#tx').textContent='';
+      if(!S.events.length&&(m.status!=='live')){var ne=el('div','empty');ne.appendChild(el('b',null,'No messages were recorded for this meeting'));ne.appendChild(el('span',null,m.mode==='quick'?'It may have been stopped before anyone spoke.':'The meeting has no transcript in the record.'));$('#tx').appendChild(ne)}
       S.events.forEach(function(ev){addRow(ev,false);if(ev.type==='kick'){var k=A[ev.agent];if(k&&m.status==='live'){kickAgent(ev.agent,true)}if(k)k.badge='removed'}if(ev.type==='say'){var ag=A[ev.agent];if(ag)ag.lastSaid=ev.text}});
       var lastSay=null;S.events.forEach(function(ev){if(ev.type==='say')lastSay=ev});
       var cur=meetingById(id);
       if(lastSay&&cur&&cur.status==='live'){var la=A[lastSay.agent];if(la){la.say=lastSay.text;la.sayUntil=performance.now()+6000}}
       if(!S.events.length&&cur&&cur.status==='live')$('#tx').appendChild(el('div','empty',null)).appendChild(el('span',null,'Waiting for the first message.'));
       checkInterrupted(cur||m);renderBanner();refreshUI();return}
-    snap.docChanges().forEach(function(ch){if(ch.type==='added'&&!S.seenIds[ch.doc.id]){S.seenIds[ch.doc.id]=1;var ev=ch.doc.data();S.events.push(ev);S.queue.push(ev)}});
-    pump()},function(e){var t=$('#tx');t.textContent='';t.appendChild(el('div','empty')).appendChild(el('span',null,'The transcript could not be loaded ('+(e&&e.code||'error')+').'))})}
+    var mm=meetingById(id),instant=!mm||mm.status!=='live';
+    snap.docChanges().forEach(function(ch){if(ch.type==='added'&&!S.seenIds[ch.doc.id]){S.seenIds[ch.doc.id]=1;var ev=ch.doc.data();S.events.push(ev);if(instant)addRow(ev,false);else S.queue.push(ev)}});
+    if(!instant)pump()},function(e){var t=$('#tx');t.textContent='';t.appendChild(el('div','empty')).appendChild(el('span',null,'The transcript could not be loaded ('+(e&&e.code||'error')+').'))})}
 
 function replay(){
   var m=meetingById(S.sel);if(!m||!S.events.length)return;
@@ -699,7 +707,7 @@ function renderSelect(){
   sel.disabled=false;S.meetings.forEach(function(m){var o=el('option',null,(m.status==='live'?'● LIVE  ':'')+m.title+' · '+dayLabel(m.startedAt));o.value=m.id;sel.appendChild(o)});sel.value=S.sel||S.meetings[0].id}
 function emptyState(){
   var t=$('#tx');t.textContent='';var d=el('div','empty');d.appendChild(el('b',null,'No meetings recorded yet'));
-  d.appendChild(el('span',null,'Ask Mark to run one, for example: “Mark, run a standup about this week.” The attendees will walk to the table and the conversation will appear here as it happens.'));t.appendChild(d)}
+  d.appendChild(el('span',null,'Ask Mark to run one, for example: “Mark, run a standup about this week.” The attendees will walk to the table and the conversation will appear here as it happens.'));if(S.db){var cb=el('button','btn','Check again');cb.type='button';cb.addEventListener('click',function(){S.loaded=false;loadingState();subscribeMeetings()});d.appendChild(cb)}t.appendChild(d)}
 
 function toMarkdown(m,evs){
   var L=['# '+m.title,'','- Room: '+(ROOMS[m.room]?ROOMS[m.room].n:m.room),'- Project: '+(m.project||''),'- Started: '+m.startedAt,'- Status: '+m.status,'- Attendees: '+(m.attendees||[]).map(function(i){return A[i]?A[i].n:i}).join(', '),''];
@@ -1042,8 +1050,8 @@ function buildSocialItems(){
     for(var k=0;k<5;k++){var lp=P(10.8+k*1.4,2.15,7);G.fillStyle='hsl('+((k*70+t*120)%360)+',90%,60%)';G.fillRect(lp[0],lp[1],5,2)}}});
   addPlant(9.4,8.2,1.1);addPlant(18.0,8.2,1.1);
   /* quiet pods */
-  for(var pi=0;pi<3;pi++)(function(px){SHADOWS.push([px,1.0,2,2.4,30]);items.push({k:px+2+3.4,f:function(t){box(px,1.0,2,2.4,30,0,pal('#394462'));qY(px+.12,px+1.88,3.41,5,26,'rgba(127,208,255,.20)','rgba(200,232,245,.5)');
-    var l=P(px+1,3.41,28);G.fillStyle='rgba(255,180,84,'+(.5+.2*Math.sin(t*1.2+px))+')';G.fillRect(l[0]-8,l[1],16,2);box(px+.3,2.0,1.4,1.2,4,5,pal('#8E86C9'))}})})([19.8,22.3,24.8]);
+  [19.8,22.3,24.8].forEach(function(px){SHADOWS.push([px,1.0,2,2.4,30]);items.push({k:px+2+3.4,f:function(t){box(px,1.0,2,2.4,30,0,pal('#394462'));qY(px+.12,px+1.88,3.41,5,26,'rgba(127,208,255,.20)','rgba(200,232,245,.5)');
+    var l=P(px+1,3.41,28);G.fillStyle='rgba(255,180,84,'+(.5+.2*Math.sin(t*1.2+px))+')';G.fillRect(l[0]-8,l[1],16,2);box(px+.3,2.0,1.4,1.2,4,5,pal('#8E86C9'))}})});
   addPlant(27.2,8.2,1.1);
   /* cafe */
   SHADOWS.push([1,18.5,6,.8,20],[7.6,17.4,2,.8,10],[.4,12.3,.8,.8,40]);
@@ -1288,20 +1296,37 @@ function onMeetings(snap){
   if(cur.status!==S.lastStatus&&S.lastStatusId===cur.id){if(cur.status==='live'&&!S.activeRoom){seatAttendees(cur,false)}if(cur.status==='ended'&&S.activeRoom&&!S.gather){setTimeout(endScene,2500)}}
   S.lastStatus=cur.status;S.lastStatusId=cur.id;
   renderHeader();refreshUI();if(S.level==='hub')renderHub()}
+function setConn(text,cls){S.diag=text;var c=$('#conn');if(c){c.textContent=text;c.className='conn'+(cls?' '+cls:'')}}
+var T0=Date.now();
+function secs(){return Math.round((Date.now()-T0)/1000)}
+function stopPoll(){if(S.poll){clearInterval(S.poll);S.poll=null}}
 function subscribeMeetings(){
-  if(S.mUnsub){try{S.mUnsub()}catch(e){}S.mUnsub=null}
-  var timer=setTimeout(function(){if(!S.loaded){if(S.meetings.length){var t=$('#tx');var n=el('div','empty');n.appendChild(el('span',null,'Live data is not reachable yet. Showing the saved copy.'));t.appendChild(n)}else retryBox('The record could not be reached')}},10000);
-  var fb=setTimeout(function(){if(S.loaded)return;try{S.db.collection('meetings').orderBy('startedAt','desc').limit(30).get().then(function(snap){if(!S.loaded&&!(snap.metadata&&snap.metadata.fromCache&&snap.empty)){S.loaded=true;clearTimeout(timer);onMeetings(snap)}}).catch(function(){})}catch(e){}},4000);
-  S.mUnsub=S.db.collection('meetings').orderBy('startedAt','desc').limit(30).onSnapshot(function(snap){
-    if(snap.metadata&&snap.metadata.fromCache&&snap.empty&&!S.loaded)return;
-    S.loaded=true;clearTimeout(timer);clearTimeout(fb);onMeetings(snap)},
-    function(e){clearTimeout(timer);clearTimeout(fb);retryBox('Meetings could not be loaded ('+(e&&e.code||'error')+')')})}
+  if(S.mUnsub){try{S.mUnsub()}catch(e){}S.mUnsub=null}stopPoll();
+  var t0=Date.now();S.loaded=false;setConn('Record connected. Waiting for the meetings…');
+  function accept(snap,src){
+    var n=snap.docs.length,cached=!!(snap.metadata&&snap.metadata.fromCache),age=Date.now()-t0;
+    if(!n&&cached&&age<8000)return false;
+    if(!n&&age<2500)return false;
+    S.loaded=true;setConn('Record answered ('+src+(cached?', saved copy':'')+'): '+n+' meeting'+(n===1?'':'s')+'.',n?'ok':'');onMeetings(snap);return true}
+  var q=S.db.collection('meetings').limit(200);
+  S.mUnsub=q.onSnapshot(function(snap){accept(snap,'live')},function(e){setConn('The record returned an error ('+(e&&e.code||'unknown')+').','bad');retryBox('Meetings could not be loaded ('+(e&&e.code||'error')+')')});
+  S.poll=setInterval(function(){
+    var age=Math.round((Date.now()-t0)/1000);
+    if(S.loaded&&S.meetings.length){stopPoll();return}
+    try{q.get().then(function(snap){accept(snap,'check')}).catch(function(){})}catch(e){}
+    if(!S.loaded){setConn('Still waiting for the record… '+age+'s','bad');if(age>9&&!$('#tx .retry')){var t=$('#tx');if(t.querySelector('.empty')){var b=el('button','btn retry','Try again');b.type='button';b.addEventListener('click',function(){loadingState();subscribeMeetings()});t.querySelector('.empty').appendChild(b)}}}
+    if(age>90)stopPoll()},2500);
+  setTimeout(function(){if(S.poll)q.get().then(function(snap){accept(snap,'check')}).catch(function(){})},1200)}
 function initData(){
-  claude.use('db').then(function(db){
-    if(!db){var t=$('#tx');t.textContent='';var d=el('div','empty');d.appendChild(el('b',null,'Transcripts need a signed-in view'));d.appendChild(el('span',null,'Open this page while signed in to claude.ai to read recorded meetings.'));t.appendChild(d);return}
+  setConn('Connecting to the record…');
+  var waited=setInterval(function(){if(!S.db&&!S.dbNull){setConn('Waiting for the viewer to connect the record… '+secs()+'s','bad');if(secs()>8){var d=$('#tx .empty');if(d&&!d.querySelector('.retry')){var b=el('button','btn retry','Try again');b.type='button';b.addEventListener('click',function(){location.reload()});d.appendChild(b)}}}else clearInterval(waited)},1500);
+  var p;try{p=claude.use('db')}catch(e){setConn('The record is not available in this view.','bad');retryBox('The record is not available');return}
+  p.then(function(db){
+    if(!db){S.dbNull=true;setConn('The record is not available (not signed in or no access).','bad');var t=$('#tx');t.textContent='';var d=el('div','empty');d.appendChild(el('b',null,'Transcripts need a signed-in view'));d.appendChild(el('span',null,'Open this page while signed in to claude.ai to read recorded meetings.'));t.appendChild(d);return}
     S.db=db;subscribeMeetings();subscribeProjects();
     try{S.db.doc('settings/studio').onSnapshot(function(d){if(d&&d.exists)applySettings(d.data())},function(){})}catch(e){}
-  }).catch(function(){retryBox('The record could not be reached')})}
+  }).catch(function(e){S.dbNull=true;setConn('The record could not be reached.','bad');retryBox('The record could not be reached')})}
+$('#reloadM').addEventListener('click',function(){if(!S.db){initData();return}S.loaded=false;setConn('Reloading meetings…');subscribeMeetings()});
 
 /* a heartbeat lease: only one window runs a meeting, and a stopped one is spotted within about 35 seconds */
 async function lockAcquire(id){try{var r=await S.db.doc('locks/'+id).acquire({holder:TAB,ttlMs:30000,data:{beat:nowIso(),holder:TAB}});return !r||r.acquired!==false}catch(e){return true}}
