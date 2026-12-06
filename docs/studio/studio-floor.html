@@ -130,6 +130,21 @@ canvas{display:block;width:100%;height:auto;cursor:default}
 .banner .row2{display:flex;gap:8px;flex-wrap:wrap}
 /* levels, hub, offers */
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
+.deck.collapsed>*:not(.dk-head):not(#dkLive):not(#dkMsg):not(#sxLive):not(#sxMsg){display:none}
+.dk-head{display:flex;gap:14px;align-items:baseline;width:100%;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--text)}
+.dk-title{font:700 1.2rem var(--font-display)}
+.dk-sum{flex:1;color:var(--soft);font-size:13.5px}
+.dk-chev{font:500 11px var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--screen)}
+#lock{position:fixed;inset:0;z-index:100;background:var(--night);display:grid;place-content:center;gap:8px;text-align:center;padding:24px}
+#lock b{font:700 2rem var(--font-display)}#lock span{color:var(--soft)}
+.hubform{display:grid;gap:12px}
+.field{display:grid;gap:6px}
+.hubform input[type=text],.hubform select,.hubform textarea{background:var(--panel-2);border:1px solid var(--line);padding:9px 10px;width:100%;border-radius:2px;color:var(--text);font:inherit}
+.hubform textarea{resize:vertical;font:400 13.5px/1.5 var(--font-mono)}
+.viewctl{position:absolute;right:10px;top:10px;display:flex;gap:6px;align-items:center;z-index:2;flex-wrap:wrap;justify-content:flex-end}
+.viewctl button{background:rgba(10,17,22,.85);border:1px solid var(--line);color:var(--text);padding:5px 10px;cursor:pointer;font:500 12px var(--font-body)}
+.viewctl button:hover{border-color:var(--screen)}
+.viewctl .hint{font:400 11px var(--font-mono);color:var(--soft);background:rgba(10,17,22,.7);padding:4px 8px}
 .conn{font:400 11.5px var(--font-mono);color:var(--soft)}
 .conn.bad{color:var(--bad)}.conn.ok{color:var(--ok)}
 .tab{background:var(--panel);border:1px solid var(--line);padding:9px 16px;cursor:pointer;display:flex;gap:10px;align-items:baseline;border-radius:2px}
@@ -176,7 +191,7 @@ ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:6px}
       <h1>Studio Floor</h1>
       <p>Eleven people, nine rooms, four places to meet. When a meeting runs, the attendees walk to the table and what they say appears beside the floor.</p>
     </div>
-    <div class="tools"><button class="btn" id="sndBtn" type="button" aria-pressed="false">Sound: off</button><button class="btn" id="camBtn" type="button" aria-pressed="false">Follow speaker: off</button><span class="chip" id="status"><i></i><span id="statusText">No meeting running</span></span></div>
+    <div class="tools"><button class="btn" id="sndBtn" type="button" aria-pressed="false">Sound: off</button><button class="btn" id="camBtn" type="button" aria-pressed="false">Follow speaker: off</button><span class="chip" id="connChip" title=""><i></i><span id="connText">Record: connecting</span></span><span class="chip" id="status"><i></i><span id="statusText">No meeting running</span></span></div>
   </header>
 
   <section class="grid">
@@ -184,6 +199,7 @@ ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:6px}
       <div class="scroll"><div class="inner">
         <canvas id="c" width="1640" height="900" aria-label="Isometric view of the studio: nine rooms, a hallway and eleven people at work"></canvas>
       </div></div>
+      <div class="viewctl" id="viewctl" role="group" aria-label="View"><button type="button" data-a="l" title="Rotate left">&#9664; Rotate</button><button type="button" data-a="r" title="Rotate right">Rotate &#9654;</button><button type="button" data-a="z+" title="Zoom in">+</button><button type="button" data-a="z-" title="Zoom out">&minus;</button><button type="button" data-a="reset" title="Reset the view">Reset</button><span class="hint">Drag to rotate &middot; scroll to zoom</span></div>
       <div class="calling" id="calling" hidden></div>
       <div class="card" id="card" hidden></div>
     </div>
@@ -217,6 +233,7 @@ ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:6px}
   <p class="foot">Each person is a Claude agent defined in the project folder. They work when you ask for them by name, and every meeting is recorded here and kept as a file in the project under docs/meetings. Anyone who does not answer within their time limit is removed from the room and the meeting goes on without them.</p>
 </div>
 
+<script type="application/json" id="seed">{"asOf":"7 Dec 02:14 IST","meetings":[{"attendees":["mark","derek","diana","ethan","priya","tess","kai"],"endedAt":"2026-12-06T19:17:20Z","project":"69Shop","room":"stand","startedAt":"2026-12-06T19:16:00Z","status":"ended","timeLimitSeconds":150,"title":"Sprint 2 kickoff","topic":"What each person delivers next, the new shop2 database, and what could stop us launching on 23 Dec.","id":"20261206-sprint2-kickoff"},{"attendees":["derek","diana","kai","ethan","tess","sofia"],"endedAt":"2026-12-06T19:44:45Z","mode":"working","project":"69Shop","room":"review","startedAt":"2026-12-06T19:43:00Z","status":"ended","timeLimitSeconds":90,"title":"Design review: latest preview","topic":"Design review: what looks wrong or slow on the latest preview, and what is the fix?","id":"20261207-design-review"},{"attendees":["derek","mark","diana","kai","ethan","priya","tess","dax","bruno","sofia","blake"],"endedAt":"2026-12-06T19:34:27.831Z","mode":"quick","project":"69Shop","room":"stand","startedAt":"2026-12-06T19:33:34.200Z","status":"ended","timeLimitSeconds":60,"title":"Daily standup: what moved since yesterday, what is stuck,…","topic":"Daily standup: what moved since yesterday, what is stuck, and what needs the owner.","id":"qmxc8ory0"},{"attendees":["derek","mark","diana","kai","ethan","priya","tess","dax","bruno","sofia","blake"],"endedAt":"2026-12-06T19:46:03.424Z","id":"qmxc91frf","mode":"quick","project":"69Shop","room":"stand","startedAt":"2026-12-06T19:43:24.939Z","status":"ended","timeLimitSeconds":60,"title":"Daily standup: what moved since yesterday, what is stuck,…","topic":"Daily standup: what moved since yesterday, what is stuck, and what needs the owner."},{"attendees":["derek","mark","ethan","priya"],"endedAt":"2026-12-06T19:47:40.338Z","id":"qmxc95kpe","mode":"quick","project":"69Shop","room":"review","startedAt":"2026-12-06T19:46:37.970Z","status":"ended","timeLimitSeconds":60,"title":"Daily standup: what moved since yesterday, what is stuck,…","topic":"Daily standup: what moved since yesterday, what is stuck, and what needs the owner."},{"attendees":["derek","mark","diana","ethan","priya","tess"],"endedAt":"2026-12-06T19:56:34.276Z","id":"qmxc9ga4t","mode":"quick","project":"69Shop","room":"board","startedAt":"2026-12-06T19:54:57.485Z","status":"ended","timeLimitSeconds":90,"title":"Scope review: is anything threatening 23 Dec, and what sh…","topic":"Scope review: is anything threatening 23 Dec, and what should we cut?"},{"attendees":["derek","mark","ethan","priya","tess","dax","bruno"],"endedAt":"2026-12-06T20:00:34.504Z","id":"qmxc9k9pf","mode":"quick","project":"69Shop","room":"board","startedAt":"2026-12-06T19:58:03.555Z","status":"ended","timeLimitSeconds":90,"title":"Go or no-go for launch: state your evidence and your vote.","topic":"Go or no-go for launch: state your evidence and your vote."},{"attendees":["derek"],"endedAt":"2026-12-06T20:06:53.620Z","id":"qmxc9v5zg","kind":"work","mode":"quick","project":"69Shop","room":"review","startedAt":"2026-12-06T20:06:31.948Z","status":"ended","timeLimitSeconds":90,"title":"Question for Derek: What are you doing in the play room?","topic":"Question for Derek: What are you doing in the play room?"},{"attendees":["diana"],"endedAt":"2026-12-06T20:15:48.126Z","id":"qmxca6m6m","kind":"work","mode":"quick","project":"69Shop","room":"board","startedAt":"2026-12-06T20:15:26.158Z","status":"ended","timeLimitSeconds":150,"title":"Scope review: is anything threatening 23 Dec, and what sh…","topic":"Scope review: is anything threatening 23 Dec, and what should we cut?"},{"attendees":["derek","diana","bruno"],"endedAt":"2026-12-06T20:17:24.389Z","id":"qmxca83zc","kind":"work","mode":"quick","project":"69Shop","room":"board","startedAt":"2026-12-06T20:16:35.880Z","status":"ended","timeLimitSeconds":150,"title":"Scope review: is anything threatening 23 Dec, and what sh…","topic":"Scope review: is anything threatening 23 Dec, and what should we cut?"}],"events":{"20261206-sprint2-kickoff":[{"seq":1,"t":"2026-12-06T19:16:00Z","text":"Meeting started in the Standup Room. 7 attendees. Each person has 150 seconds to speak; anyone who does not answer in time is removed from the room.","type":"start"},{"agent":"mark","round":1,"seq":2,"t":"2026-12-06T19:16:06Z","text":"Good morning everyone, thanks for joining the Sprint 2 kickoff. We have seventeen days to launch on 23 December, and almost no slack. The biggest risk is payments. The gateway KYC can take days, and everything from 16 to 19 December depends on those keys. Today I need the owner's gateway signup confirmed, Derek to sign off the shop2 database, and everyone to tell me their blockers.","type":"say"},{"agent":"tess","round":1,"seq":3,"t":"2026-12-06T19:16:12Z","text":"First I'll run the build checks and rules tests, then the purchase path on a preview: cart, checkout in Razorpay test mode, and the split into one order per brand. Nothing has run in a real browser yet, so that's my biggest worry. With no CI, I need Dax to post a preview URL and commit each time, plus seed data and working test accounts. I also need a real Android phone and an iPhone before I can sign anything off. Payments or any open blocker S1 or S2 bug stops launch.","type":"say"},{"agent":"kai","round":1,"seq":4,"t":"2026-12-06T19:16:18Z","text":"On Thursday the 10th I'll run a four-hour spike: one model, lazy loaded, measured on a throttled mid-range Android profile, with fps and LCP numbers and a poster image as the LCP element. To make that a fair go/no-go, I need one real model by Wednesday night, a GLB under 1.5 megabytes, plus the brand catalog confirmed, so I know which hero product to show. Without those, I'm testing a stand-in, and the result won't count. If it misses the numbers, I cut it.","type":"say"},{"agent":"diana","round":1,"seq":5,"t":"2026-12-06T19:16:24Z","text":"Next up is the landing page on the Swiss shell, then the product and cart screens, all on preview with reduced motion respected. My biggest worry is that nobody has opened the design system at 360 pixels in a real browser, and I'm effectively your only builder, so a mobile layout surprise could eat our buffer days. Tess, I need you to run an early smoke test on the styleguide at 360 pixels on a real Android phone, before I build on top of it.","type":"say"},{"agent":"priya","round":1,"seq":6,"t":"2026-12-06T19:16:30Z","text":"My first deliverable is the checkout and Razorpay webhook functions, built against shop2 and a test gateway, so we can run a full paid-order flow before we have keys. The biggest risk is data safety. Every function and script must name shop2 explicitly, because one missed argument silently writes into the old platform's default database, whose rules we can't see. Close behind is Razorpay verification, which could slip past launch on 23 December.","type":"say"},{"agent":"ethan","round":1,"seq":7,"t":"2026-12-06T19:16:36Z","text":"This week I'm rewriting build.mjs from a plain copy into a real pre-renderer. First deliverable is a working slice by Friday: product, brand and category pages from a sample catalog file, with canonical tags, structured data and a sitemap, all checked with curl. The main risk is that no real catalog exists yet. If brands and products don't arrive by the tenth, we'd be testing on fake data, so I'll seed two clearly marked sample brands.","type":"say"},{"agent":"derek","round":1,"seq":8,"t":"2026-12-06T19:16:42Z","text":"Today I'm holding scope to the Must list and dropping every Should if we miss the 16 December checkpoint, starting with 3D. Our new data lives only in the named database shop2, and Dax deploys rules and indexes only to shop2. What I will not allow is anything touching the old default database, because it holds a previous platform's live customer data. The biggest launch risk is payment approval, so start that KYC now.","type":"say"},{"actions":["Owner: start Razorpay verification tomorrow (7 Dec). Approval can take days.","Derek: record the shop2 decision (D12) as confirmed.","Priya: build the checkout and Razorpay webhook functions against shop2 and a test gateway, so a full paid-order flow can run before real keys. No date stated.","Ethan: first slice of the pre-render build (product, brand and category pages from a sample catalog, canonical tags, structured data, sitemap, checked with curl) by Friday.","Ethan: seed two clearly marked sample brands if real brands and products have not arrived by the 10th.","Kai: run the four-hour 3D spike on Thursday 10 Dec. Needs one real GLB under 1.5 MB by Wednesday night and the confirmed catalog.","Dax: post a preview URL and commit for every build, and deploy rules and indexes only to shop2. No date stated.","Tess: smoke-test the style guide at 360 px on a real Android phone before Diana builds on it. Needs a real Android phone and an iPhone. Seed data and test accounts are requested and not yet assigned.","Diana: landing page on the Swiss shell, then product and cart screens on preview, reduced motion respected. No date stated."],"agent":"mark","decisions":["Scope is held to the Must list. Every Should item is dropped if the 16 Dec checkpoint is missed, starting with 3D.","All new data lives only in the separate database shop2, confirmed by the owner today. Rules and indexes deploy only to shop2. Nothing may touch the old default database, which holds a previous platform's live customer data.","Every function and script names shop2 explicitly, so a missed argument cannot write to the old database.","Payments, or any open S1 or S2 bug, stops launch.","3D gets a four-hour spike on Thursday 10 Dec and is cut if it misses the fps and LCP numbers or the inputs do not arrive."],"seq":9,"t":"2026-12-06T19:17:10Z","text":"Summary by Mark","type":"summary"},{"seq":10,"t":"2026-12-06T19:17:20Z","text":"Meeting ended. 7 of 7 attendees spoke within the time limit. Nobody was removed.","type":"end"}],"20261207-design-review":[{"seq":1,"t":"2026-12-06T19:43:00Z","text":"Working session in the Design Review room. 6 attendees, 90 seconds each. Evidence: the dev build (commit 55aeabf) rendered on phone and desktop, numbers and screenshots shared before the meeting.","type":"start"},{"agent":"diana","round":1,"seq":2,"t":"2026-12-06T19:43:20Z","text":"I checked the code myself, not just the brief. The hero letters are clipped because each word wrapper hides overflow but only has padding at the bottom, so with a line height of 0.82 the tops get cut off. On the styleguide, the stepper stretches because the field is a flex column, and the select chevron looks off at 1x. I'll add top padding to the letter wrappers, set align-self start on the stepper, and use an SVG chevron. Ethan, I need you to fix the grid width so the header and countdown come back.","type":"say"},{"seq":3,"t":"2026-12-06T19:43:21Z","text":"Correction to the record: Diana addressed the layout fix to a name that is not on the team. The landing layout owner is Ethan, and the line above uses his name.","type":"note"},{"agent":"kai","round":1,"seq":4,"t":"2026-12-06T19:43:25Z","text":"I checked index.html myself. The 69SHOP tops get cut because each word is clipped at line height 0.82 with padding only at the bottom; top padding with a matching negative margin fixes it. The grain layer animates forever and the glow repaints a full-screen gradient on every pointer move. I'll make the grain static, move the glow with transforms on fine pointers only, and pause the marquee when the tab is hidden. The cyan swatch should become the D5 showroom poster. Tess, please re-measure after.","type":"say"},{"agent":"ethan","round":1,"seq":5,"t":"2026-12-06T19:43:30Z","text":"I checked index.html and build.mjs. Item one is confirmed: main sets rows but no column size, so its one column stretches to the width of the no-wrap marquee text, pushing the header status and the countdown seconds off screen, and body overflow hidden hides it. Fix is minmax zero one-fr on main. On phone, a media rule hides Coming soon on purpose, so that part is a design call. Fonts block rendering; I'll self-host and preload them with Diana, and add a SITE_ENV noindex flag with Dax.","type":"say"},{"agent":"sofia","round":1,"seq":6,"t":"2026-12-06T19:43:35Z","text":"The biggest problem is that the preview can be indexed. index.html has no robots noindex and the build never reads SITE_ENV. One correction: styleguide.html already has a hard-coded noindex, so the gap is the landing page plus the missing build flag. Dax, please add the flag and a Disallow robots.txt for previews. The hero is text in Anton behind a render-blocking Google stylesheet, so LCP waits on that font; Diana, self-host and preload it. og:image, og:url, canonical and the favicon are missing.","type":"say"},{"agent":"tess","round":1,"seq":7,"t":"2026-12-06T19:43:45Z","text":"The landing page overflows sideways: the grid column stretches to the marquee, so Coming soon and the seconds counter fall off the right edge. That is an S2 and it blocks my sign-off. Seven styleguide controls are under the 24 pixel minimum in WCAG 2.2, a second S2 because every page reuses them. The clipped letters and always-on animations are S3. Nothing has been checked on a real Android phone, with the real fonts, or with a screen reader, so I cannot pass this build yet.","type":"say"},{"seq":8,"t":"2026-12-06T19:43:46Z","text":"Tess graded missing noindex on the styleguide as S3; Sofia had already checked that the styleguide has one. The S3 stands for the landing page and the missing build flag.","type":"note"},{"agent":"derek","round":1,"seq":9,"t":"2026-12-06T19:44:30Z","text":"Thanks, everyone. Tess is right that this fails sign-off, so we fix the two blockers first: Ethan fixes the landing overflow and Diana gets every touch target to 44 pixels. Next, Diana and Kai fix the clipped letters and cut the always-on animations. Then Ethan adds the noindex build flag and self-hosted fonts, and the small styleguide fixes follow. Hiding Coming soon on phone is a design choice and stays; losing it on desktop is a bug. The showroom follows the D5 poster rule. All of this goes to preview only, never live.","type":"say"},{"actions":["Ethan: main grid-template-columns minmax(0,1fr) and min-width 0; check Secs and hairline on phone (S2)","Diana: raise the 7 styleguide touch targets to 44px (S2)","Diana: fix the letter clip, then stepper, chevron, breadcrumb, brand card and favicon","Kai: static grain, transform-only glow on fine pointers, pause marquee when hidden, reserve countdown width, showroom poster","Ethan: self-host and preload fonts; SITE_ENV noindex and robots.txt in build.mjs","Sofia: canonical, og:url, og:image, absolute favicon, lang en-IN; check noindex in preview output","Dax: X-Robots-Tag in the sprint-2 firebase.json change only","Tess: re-run overflow, touch-target, CLS and animation checks on the new preview"],"agent":"derek","decisions":["Sign-off is FAIL. Order: S2 blockers, then S3, then S4, all on the dev preview before the owner's design review on 11 Dec.","Hiding Coming soon on phone stays as a design call; the desktop loss is a bug fixed by the grid change.","Touch targets use the team floor of 44px.","The showroom swatch becomes the D5 poster pattern; no three.js on the styleguide.","Preview noindex through a SITE_ENV build flag now; X-Robots-Tag joins Dax's sprint-2 firebase.json change.","The dark Coming Soon page stays on live until go/no-go; fix it, do not redesign it."],"seq":10,"t":"2026-12-06T19:44:40Z","text":"Summary","type":"summary"},{"seq":11,"t":"2026-12-06T19:44:45Z","text":"Meeting ended. 0 people were removed. Three questions go to the owner: a real Android test, the phone header, and a photo for the showroom poster.","type":"end"},{"seq":12,"t":"2026-12-06T19:50:00Z","text":"Checked after the meeting: the touch-target blocker was a false alarm in the evidence. The radios and checkboxes sit inside 44px-tall labels, the product link covers the whole card, and the two Text links are inline links that WCAG exempts. Diana's touch-target action is withdrawn; Tess's only S2 blocker is the landing overflow. Ethan's grid fix and Diana's letter fix were tried on a copy of the build: no overflow at 360, 390 or 1440 px, and the letters are whole.","type":"note"}],"qmxc8ory0":[{"seq":1,"t":"2026-12-06T19:33:34.556Z","text":"Meeting started in the Standup Room. 11 attendees. Each person has 60 seconds to speak; anyone who does not answer in time is removed from the room.","type":"start"},{"agent":"derek","round":1,"seq":2,"t":"2026-12-06T19:33:45.584Z","text":"Morning, everyone. The Coming Soon page is live, and the new site is building on its own branch. Reminder: all new data goes only to the shop2 database, and nobody touches the old default one. Razorpay verification is the owner's step and starts 7 December. We're still waiting on GST invoicing and brand data from the owner, so Mark, can you chase those today? Tess, nothing has been tested in a real browser yet, so can you plan that for this week?","type":"say"},{"agent":"mark","round":1,"seq":3,"t":"2026-12-06T19:33:49.331Z","text":"Morning, all. From my side, the Coming Soon page is live and the new site is on its own branch. We're holding to the Must list, so 3D, wishlist, blog, search, and emails go first if we slip. Two things are stuck. Nothing has been tested in a real browser yet, and GST invoicing and brand data are still waiting on the owner. Kai, when can browser testing realistically start? I don't have Razorpay's status beyond it being scheduled to start 7 Dec, so Derek, can you confirm that?","type":"say"},{"agent":"diana","round":1,"seq":4,"t":"2026-12-06T19:33:54.181Z","text":"Morning, Diana here. I don't have a confirmed update on what moved yesterday, so I won't guess. What I can say is that the Coming Soon page is live and the new site is on its own branch. Nothing has been tested in a real browser yet, and that's my main worry for the category pages. Kai, can you let me know by end of day whether the shop2 product data is ready to plug into the layouts?","type":"say"},{"agent":"kai","round":1,"seq":5,"t":"2026-12-06T19:33:58.171Z","text":"Morning, all. On my side, the new site is still on its own branch, and the Coming Soon page is the only thing live. Nothing has been tested in a real browser yet, so Dax, could you run a first pass today? Reminder: all new data goes to shop2 only, and nobody touches the old default database. I don't know yet whether the owner has sent the GST details and brand data.","type":"say"},{"agent":"ethan","round":1,"seq":6,"t":"2026-12-06T19:34:02.067Z","text":"Morning, Ethan here. I don't have a confirmed update on my own work yet, so I'll check my branch and post it in the channel after this. One thing I'm sure of: all new data goes only to shop2, and nobody should touch the old default database. Nothing has been tested in a real browser yet, which is my biggest worry. Kai, could you do a first browser pass on the Coming Soon page this afternoon? From the owner, we still need GST invoicing details and brand data.","type":"say"},{"agent":"priya","round":1,"seq":7,"t":"2026-12-06T19:34:06.890Z","text":"Morning, everyone. Payments is blocked until the owner starts Razorpay verification on the 7th, so I have nothing live to report there yet. All new data is going only to shop2, and I'm staying away from the old default database, which holds the previous platform's customer data. Nothing has been tested in a real browser yet, so Tess, can we agree today on when we do a first checkout pass? I don't know where the GST and brand data stands with the owner, so Derek, can you tell us?","type":"say"},{"agent":"tess","round":1,"seq":8,"t":"2026-12-06T19:34:10.516Z","text":"Morning, everyone. Honest QA update: nothing has been run in a real browser yet, so I don't have pass or fail results to report. What I need today is a test build of the branch so I can start on checkout and returns. Dax, can you tell me when the first category pages are ready to test? I'll also confirm that every test points only at shop2, never the old default database.","type":"say"},{"agent":"dax","round":1,"seq":9,"t":"2026-12-06T19:34:14.927Z","text":"Morning, all. From deployment: the Coming Soon page is live, and the new site is still on its own branch. Razorpay verification starts 7 December, and that's the owner's step, so I can't move it. What's stuck is GST invoicing and brand data, both still pending from the owner, and nothing has been tested in a real browser yet. Tess, when could we realistically do a first browser pass? Mark, can you confirm that all new writes go only to shop2? I don't have that confirmed on my side.","type":"say"},{"agent":"bruno","round":1,"seq":10,"t":"2026-12-06T19:34:18.075Z","text":"Bruno here. I don't have a verified list of bugs from yesterday yet, so I won't guess at counts. What I can say is that nothing has been tested in a real browser yet, so that's the biggest gap for launch. Ethan, can you tell me which pages are ready for a first browser pass? I'll log whatever we find. Also, I'm keeping every test pointed at the shop2 database. Nobody should run anything against the old default database.","type":"say"},{"agent":"sofia","round":1,"seq":11,"t":"2026-12-06T19:34:21.866Z","text":"Morning, I'm Sofia on SEO. I don't have anything new from yesterday to report, so I'll stick to what I know. The Coming Soon page is live, but I haven't checked how it renders in a real browser yet. I'm blocked on the brand data from the owner, because I can't write the brand page titles and descriptions without it. Derek, could you check with the owner whether the brand list is coming, and when?","type":"say"},{"agent":"blake","round":1,"seq":12,"t":"2026-12-06T19:34:27.031Z","text":"Morning, all. The Coming Soon page is live, and the blog is on the Should list, so I'd cut it first if time gets tight. I don't have a clear update on what moved since yesterday, so I won't guess. What's blocking me is the brand data and GST details from the owner, since content can't go live without them. Derek, do you know whether the owner has sent anything yet? And Tess, nothing has been tested in a real browser yet, so when can we start?","type":"say"},{"seq":13,"t":"2026-12-06T19:34:27.466Z","text":"Meeting ended. 0 people were removed.","type":"end"}],"qmxc91frf":[{"seq":1,"t":"2026-12-06T19:43:25.980Z","text":"Meeting started in the Standup Room. 11 attendees. Each person has 60 seconds to speak; anyone who does not answer in time is removed from the room.","type":"start"},{"agent":"derek","round":1,"seq":2,"t":"2026-12-06T19:43:36.905Z","text":"Morning, everyone. Here's where I stand. The Coming Soon page is live, and the new site is still on its own branch. Razorpay verification starts on 7 December, and that step belongs to the owner. We're blocked on GST invoicing and brand data, which are still pending from the owner, so I'll chase those today. Nothing has been tested in a real browser yet. Tess, can you put together a first browser pass this week? I don't have the details of what moved yesterday, so I'll hand over to each of you now.","type":"say"},{"agent":"mark","round":1,"seq":3,"t":"2026-12-06T19:43:49.982Z","text":"Thanks, Derek. I don't have a full readout of what moved yesterday, so I'll rely on each of you to flag changes. We're staying on the Must list only. If anyone is drifting into 3D, wishlist, or search, tell me now and we cut it. Tess, during the browser pass, please confirm every write goes to shop2 and nothing touches the old default database. Derek, I'll put the GST and brand data asks in writing so the owner gets one clear list today.","type":"say"},{"agent":"diana","round":1,"seq":4,"t":"2026-12-06T19:44:04.839Z","text":"Thanks, Mark. I don't have a clear readout of yesterday's design changes, so I'll check the branch before saying anything moved. Today I'm focused on the Must screens: category pages for the five launch categories and the Atelier brand page layout, light-only on the Swiss Grid. I'm holding the 3D showroom since it's a Should item. Kai, can you confirm the brand page data shape so I'm not guessing before brand data arrives?","type":"say"},{"agent":"kai","round":1,"seq":5,"t":"2026-12-06T19:44:17.654Z","text":"Diana, I can't confirm the final brand page data shape yet. The brand data is still pending from the owner, so I haven't locked the schema, and I don't want you designing against guesses. Today I'll write a draft field list, things like brand name, logo, story text, and category tag, and mark it clearly as draft. Ethan, could you check that draft against the Atelier layout once it's up? All brand reads and writes will point only at shop2.","type":"say"},{"agent":"ethan","round":1,"seq":6,"t":"2026-12-06T19:44:29.486Z","text":"Thanks, Kai. I'll review your draft field list against the Atelier layout as soon as it's up, and I'll flag any field Diana's screens need that isn't there. I don't have a readout of what the backend moved yesterday, so I'll confirm my own changes separately. Nothing in my part touches the old default database. Tess, when you start the browser pass, please include a check that brand reads and writes hit shop2 only.","type":"say"},{"agent":"priya","round":1,"seq":7,"t":"2026-12-06T19:44:41.453Z","text":"Thanks, Derek. I don't have a readout of yesterday's payments work either, so I'll check the branch before I say anything moved. Razorpay verification is the owner's step, and I'm not touching live keys until it's done. Ethan, can you confirm the shop2 connection config is the one all my order writes will use? Derek, when you chase the owner today, could you ask whether Razorpay verification has actually started on the 7th?","type":"say"},{"agent":"tess","round":1,"seq":8,"t":"2026-12-06T19:44:54.132Z","text":"Thanks, Derek. Nothing has been run in a real browser yet, so I don't have results to report. Today I'll write the checklist for the Must flows and set up the browser pass. Ethan, I'll need the shop2 config and a test account so I can confirm brand and order writes land only in shop2. I won't touch the old default database. Mark, if I see anything drifting toward 3D, wishlist, or search, I'll flag it to you right away.","type":"say"},{"agent":"dax","round":1,"seq":9,"t":"2026-12-06T19:45:06.418Z","text":"Thanks, all. I don't have a readout of yesterday's deployment work either, so I can't say anything moved beyond the Coming Soon page, which is live. For launch I'll keep the new site on its own branch and make sure the deploy config points only at shop2, never the old default database. Ethan, could you send me the shop2 config so I can verify it before Tess's browser pass? Derek, I'll also need a target date for the first staging deploy.","type":"say"},{"agent":"bruno","round":1,"seq":10,"t":"2026-12-06T19:45:18.986Z","text":"Thanks, Derek. I don't have a verified bug count from yesterday, so I won't quote one until I've checked the tracker myself. Since nothing has been through a real browser yet, there's nothing from that pass to report. Tess, when you run the browser pass, send me every failure as you find it. I'll tag anything that touches the old default database as critical and take it straight to Mark. Ethan, please confirm the shop2 config so I can check data writes too.","type":"say"},{"agent":"sofia","round":1,"seq":11,"t":"2026-12-06T19:45:32.992Z","text":"Thanks, Derek. I don't have a readout of yesterday's SEO changes either, so I'll check the branch and the live Coming Soon page before saying anything moved. Today I'm writing title tags and meta descriptions for the five launch categories so they're ready when Diana's pages go up. Kai, for brand pages I'll need the URL slug and short description fields from your draft list so I'm not guessing. Nothing I'm doing touches data.","type":"say"},{"agent":"blake","round":1,"seq":12,"t":"2026-12-06T19:45:46.070Z","text":"Thanks, all. I don't have a readout of any blog changes since yesterday, so I can't say anything moved. Blog is a Should item, and under Mark's Must-only scope I'm pausing it for launch. Sofia, you don't need to wait on me for anything in the category copy. Derek, could you confirm in today's note to the owner that the blog is off the launch list? I'll check the tracker and send Mark anything I find.","type":"say"},{"actions":["Mark: Put the GST and brand data asks in writing as one clear list for the owner today.","Derek: Chase the owner today on Razorpay verification status and confirm in the note that the blog is off the launch list.","Diana: Build the five launch category pages and the Atelier brand page layout, light-only on the Swiss Grid.","Kai: Write the draft brand field list (brand name, logo, story text, category tag) and mark it clearly as draft.","Ethan: Review Kai's draft field list against the Atelier layout and send the shop2 config to Priya, Tess, Dax, and Bruno.","Tess: Write the Must flows checklist and run the browser pass, including a check that brand and order writes land only in shop2.","Dax: Verify the deploy config points only at shop2 and keep the new site on its own branch.","Sofia: Write title tags and meta descriptions for the five launch categories."],"agent":"mark","decisions":["Launch scope stays on the Must list only; 3D showroom, wishlist, and search are cut for now, and the blog is paused as a Should item.","All brand and order reads and writes must point only at shop2, and nothing may touch the old default database.","Razorpay verification is the owner's step, and live keys are not touched until it is done.","Brand page data shape stays a draft until the owner supplies the brand data."],"seq":13,"t":"2026-12-06T19:46:02.695Z","text":"Summary","type":"summary"},{"seq":14,"t":"2026-12-06T19:46:03.070Z","text":"Meeting ended. 0 people were removed.","type":"end"}],"qmxc95kpe":[{"seq":1,"t":"2026-12-06T19:46:38.990Z","text":"Meeting started in the Design Review. 4 attendees. Each person has 60 seconds to speak; anyone who does not answer in time is removed from the room.","type":"start"},{"agent":"derek","round":1,"seq":2,"t":"2026-12-06T19:46:46.871Z","text":"Morning, everyone. From my side, the Coming Soon page is live, and the new site is still on its own branch. All new data goes only into the shop2 database, and we're leaving the old default database alone. Razorpay verification starts tomorrow, and that's the owner's step. We're still waiting on the owner for GST invoicing and brand data. Mark, can you tell us where browser testing stands? As far as I know, nothing has been tested in a real browser yet.","type":"say"},{"agent":"mark","round":1,"seq":3,"t":"2026-12-06T19:47:00.348Z","text":"Browser testing hasn't started, so I have no results to report yet. Nothing on the new site has been run in a real browser. I'd like to set up a first pass on the Coming Soon page and the new site branch, but I haven't confirmed which devices or browsers we're covering. Priya, can you tell me which phones and browsers matter most for our first shoppers? I'll confirm a test plan with Ethan before we go further.","type":"say"},{"agent":"ethan","round":1,"seq":4,"t":"2026-12-06T19:47:12.770Z","text":"Thanks, Derek. On my side, the new site branch reads and writes only to shop2, and I'll keep the default database out of every query and script. Mark, yes, let's agree the test plan together. I don't have real device numbers, so Priya, which phones and browsers do our first shoppers use most? I'll hold anything that touches checkout until the owner finishes Razorpay verification.","type":"say"},{"agent":"priya","round":1,"seq":5,"t":"2026-12-06T19:47:25.650Z","text":"Thanks, Derek and Ethan. I don't have real device numbers for our first shoppers either, so I can't say which phones or browsers matter most yet. Mark, as a starting point I'd test current Chrome and Safari on Android and iPhone, then widen once the owner shares any traffic estimates. Ethan, agreed on keeping checkout out until Razorpay is verified. I'll confirm that the payment code only ever reads and writes shop2 before anything gets near staging.","type":"say"},{"actions":["Mark: Set up a first browser test pass on the Coming Soon page and the new site branch once the test plan is confirmed.","Mark: Confirm the browser test plan with Ethan.","Ethan: Keep the default database out of every query and script on the new site branch.","Ethan: Hold anything that touches checkout until the owner finishes Razorpay verification.","Priya: Confirm that the payment code only reads and writes shop2 before anything goes to staging.","Priya: Share which phones and browsers matter most for first shoppers once real device data is available.","Owner: Complete Razorpay verification, which starts tomorrow.","Owner: Provide GST invoicing and brand data, and share traffic estimates when available."],"agent":"mark","decisions":["All new site data goes only into the shop2 database, and the old default database is left alone.","The new site stays on its own branch, and checkout work is held until the owner finishes Razorpay verification, which starts tomorrow.","Browser testing has not started. The starting test plan is current Chrome and Safari on Android and iPhone, to be widened once the owner shares traffic estimates.","Mark and Ethan will agree the browser test plan together before further testing."],"seq":6,"t":"2026-12-06T19:47:39.622Z","text":"Summary","type":"summary"},{"seq":7,"t":"2026-12-06T19:47:39.965Z","text":"Meeting ended. 0 people were removed.","type":"end"}],"qmxc9ga4t":[{"seq":1,"t":"2026-12-06T19:54:58.622Z","text":"Meeting started in the Boardroom. 6 attendees. Each person has 90 seconds to speak; anyone who does not answer in time is removed from the room.","type":"start"},{"agent":"derek","round":1,"seq":2,"t":"2026-12-06T19:55:10.151Z","text":"Right, where we stand on 6 December: the Coming Soon page is live and the new site is on its own branch. My worries for 23 December are that nothing has been tested in a real browser yet, and GST invoicing and brand data are still pending from the owner. I want us to cut the Should items now, starting with 3D and the blog. Mark, can you chase the owner on brand data today?","type":"say"},{"agent":"mark","round":1,"seq":3,"t":"2026-12-06T19:55:23.890Z","text":"Agreed on cutting the Should list now: 3D, wishlist, blog, search and emails all come out of the branch plan today. I'll chase the owner on brand data and GST invoicing this afternoon. Razorpay verification is his step and starts tomorrow, and I don't yet know whether it will slip, so I'll update you once he replies. Diana, can you set up a real browser test pass on the new site this week? Nothing has been tested in a browser yet, and that's my biggest worry.","type":"say"},{"agent":"diana","round":1,"seq":4,"t":"2026-12-06T19:55:36.606Z","text":"Agreed on cutting 3D, and I can drop the showroom work from the branch today. For the browser pass, I'll start with the five launch categories and the Atelier brand pages on phone and desktop, since those carry the most design risk. I can't say yet how long that takes or what it will turn up. Mark, once the owner replies on brand data, can you tell me which brands are confirmed so I test real content, not placeholders?","type":"say"},{"agent":"ethan","round":1,"seq":5,"t":"2026-12-06T19:55:51.546Z","text":"Cutting the Should list today makes sense, and I'll pull the wishlist and search work off the branch with Diana. Before the browser pass, I want one rule locked in: every test run points only at shop2. The old default database holds a previous platform's customer data and must never be touched. Diana, please confirm your test setup uses shop2. I don't yet know whether Razorpay will slip, so I can't promise payment checks by the 23rd.","type":"say"},{"agent":"priya","round":1,"seq":6,"t":"2026-12-06T19:56:04.358Z","text":"Ethan, thanks for locking in the shop2 rule. I'll back it up on the backend by checking the database config for every environment before the browser pass starts, so test data can't reach the old default database. On Razorpay, I don't know yet whether verification will slip past tomorrow. Mark, when the owner replies, can you tell me straight away? That decides whether we can run live payment tests before the 23rd.","type":"say"},{"agent":"tess","round":1,"seq":7,"t":"2026-12-06T19:56:17.555Z","text":"Thanks, Ethan and Priya. I agree with the shop2 rule, and I'd like test accounts and test orders tagged in shop2 so we can clean them up before launch. Diana, I can take the phone checks on the five categories while you cover desktop, so we split the load. I don't know yet how many issues the first pass will turn up, so I'd rather flag problems early than promise a date. Mark, when the owner confirms brands, please send me the list so I'm testing real content.","type":"say"},{"actions":["Mark: Chase the owner on brand data and GST invoicing this afternoon.","Mark: Send the confirmed brand list to Tess and tell Priya and Derek when the owner replies on Razorpay and brand data.","Diana: Set up a real browser test pass on the new site this week.","Diana: Confirm the test setup uses shop2.","Ethan: Pull the wishlist and search work off the branch with Diana.","Priya: Check the database config for every environment before the browser pass starts.","Tess: Take the phone checks on the five launch categories while Diana covers desktop.","Tess: Tag test accounts and test orders in shop2 so they can be cleaned up before launch."],"agent":"mark","decisions":["Cut the Should list (3D, wishlist, blog, search and emails) from the branch plan today.","All test runs point only at shop2; the old default database must never be touched.","Browser testing on the new site starts with the five launch categories and Atelier brand pages on phone and desktop.","Razorpay verification timing is unknown; whether live payment tests can run before 23 Dec depends on the owner's reply."],"seq":8,"t":"2026-12-06T19:56:33.445Z","text":"Summary","type":"summary"},{"seq":9,"t":"2026-12-06T19:56:33.903Z","text":"Meeting ended. 0 people were removed.","type":"end"}],"qmxc9k9pf":[{"seq":1,"t":"2026-12-06T19:58:04.617Z","text":"Meeting started in the Boardroom. 7 attendees. Each person has 90 seconds to speak; anyone who does not answer in time is removed from the room.","type":"start"},{"agent":"derek","round":1,"seq":2,"t":"2026-12-06T19:58:13.380Z","text":"My vote is no-go for today, with a re-check before the 23rd. Nothing has been tested in a real browser yet, Razorpay verification only starts on 7 December, and GST invoicing and brand data are still pending from the owner. I don't know how long Razorpay takes, so I can't promise a date. Tess, can you run a real browser pass on the Must list this week? Mark, can you confirm with the owner when brand data will arrive?","type":"say"},{"agent":"mark","round":1,"seq":3,"t":"2026-12-06T19:58:26.198Z","text":"I agree with Derek: no-go today. I'll ask the owner for a firm date on brand data and GST invoicing, but I don't know yet when either will arrive. I'm also cutting the Should items now, which means 3D, wishlist, blog, search, and emails, so Tess's browser pass covers only the Must list. Dax, can you confirm before the re-check that all new writes go to shop2 and the old default database is untouched?","type":"say"},{"agent":"ethan","round":1,"seq":4,"t":"2026-12-06T19:58:40.838Z","text":"I agree with no-go today. The new site is on its own branch, and nothing has been run in a real browser, so I can't say the Must list works end to end yet. Tess, when you do the browser pass, please start with checkout and returns. I don't know how long Razorpay verification will take, so I can't commit to a date. Dax, once you confirm the shop2 writes, I'll check the order path with you.","type":"say"},{"agent":"priya","round":1,"seq":5,"t":"2026-12-06T19:58:54.599Z","text":"I agree with no-go today. From the payments side, Razorpay verification starts on the 7th, and I don't know how long the owner's step will take, so I can't promise payments are live for the 23rd. Tess, please include a successful test payment and a failed one in your browser pass. Dax, I need your shop2 write confirmation before I trust the order records. I'll check the payment webhook handling once we have test keys.","type":"say"},{"agent":"tess","round":1,"seq":6,"t":"2026-12-06T19:59:08.456Z","text":"I agree with no-go today. Nothing has been run in a real browser yet, so I can't say the Must list works end to end. I'll start the browser pass on the Must list only, beginning with checkout and returns as Ethan asked. Priya, I'll need test keys for the successful and failed payment cases, and I don't know yet when those will be available. Dax, please confirm my test accounts only write to shop2, so nothing touches the old database.","type":"say"},{"agent":"dax","round":1,"seq":7,"t":"2026-12-06T19:59:22.903Z","text":"I agree with no-go today. All new data is meant to go only to the shop2 Firestore database, and the old default database must stay untouched. I'll check the deployment config and every write path against that before the re-check and confirm it in writing. I haven't run that check yet, so I can't say it's verified. Tess, please point your test accounts only at shop2 and tell me if anything tries to reach the default database. Priya, I'll send you the checked config once it's done.","type":"say"},{"agent":"bruno","round":1,"seq":8,"t":"2026-12-06T19:59:35.817Z","text":"I agree with no-go today. I don't have any bug reports yet because nothing has been run in a real browser. Tess, when you do the Must-list pass, send me every failure with steps and a severity, and I'll log them so we can see what's blocking the re-check. Dax, if any write path reaches the default database, I'd treat that as an automatic blocker, not a bug to schedule. I can't say how many issues we'll find.","type":"say"},{"actions":["Tess: Run a real browser pass on the Must list this week, starting with checkout and returns, including a successful and a failed test payment.","Mark: Confirm with the owner a firm date for brand data and GST invoicing.","Dax: Check the deployment config and all write paths so new data goes only to shop2 and the default database is untouched, confirm in writing before the re-check, and send the checked config to Priya.","Tess: Point test accounts only at shop2 and report to Dax anything that tries to reach the default database.","Priya: Check payment webhook handling once test keys are available.","Ethan: Check the order path with Dax once the shop2 write confirmation is done.","Bruno: Log every Must-list failure with steps and severity, and treat any default-database write path as an automatic blocker.","Derek: Ask Tess to run the real browser pass on the Must list this week."],"agent":"mark","decisions":["No-go for launch today.","Re-check before the 23rd.","Should items are cut for now: 3D, wishlist, blog, search, and emails. The browser pass covers only the Must list.","Razorpay verification starts on 7 December, and its duration is unknown, so no payments go-live date is promised."],"seq":9,"t":"2026-12-06T20:00:33.779Z","text":"Summary","type":"summary"},{"seq":10,"t":"2026-12-06T20:00:34.148Z","text":"Meeting ended. 0 people were removed.","type":"end"}],"qmxc9v5zg":[{"seq":1,"t":"2026-12-06T20:06:33.627Z","text":"Meeting started in the Design Review. 1 attendee. Each person has 90 seconds to speak; anyone who does not answer in time is removed from the room.","type":"start"},{"agent":"derek","round":1,"seq":2,"t":"2026-12-06T20:06:39.930Z","text":"Honestly, I don't know what the play room is, so I don't want to guess what I'm doing there. Nothing about it is in my brief for today. What I can speak to is the launch work: the Coming Soon page is live, the new site is on its own branch, and we're holding strictly to the Must list until Razorpay verification starts on the 7th. Could someone clarify what the play room refers to? If it's a shared channel or a test environment, I'll need the link, and I'd want to check with the owner before touching anything.","type":"say"},{"actions":["Derek: Check with the owner before touching anything in the play room, once it is confirmed to be a shared channel or test environment and a link is provided.","Unassigned: Clarify what the play room refers to and share the link if it is a shared channel or test environment."],"agent":"mark","decisions":["Hold strictly to the Must list until Razorpay verification starts on the 7th.","The Coming Soon page is live.","The new site stays on its own branch."],"seq":3,"t":"2026-12-06T20:06:52.750Z","text":"Summary","type":"summary"},{"seq":4,"t":"2026-12-06T20:06:53.117Z","text":"Meeting ended. 0 people were removed.","type":"end"}],"qmxca6m6m":[{"seq":1,"t":"2026-12-06T20:15:27.656Z","text":"Meeting started in the Boardroom. 1 attendee. Each person has 150 seconds to speak; anyone who does not answer in time is removed from the room.","type":"start"},{"agent":"diana","round":1,"seq":2,"t":"2026-12-06T20:15:34.276Z","text":"From the UI side, the biggest risk to 23 December is that nothing has been tested in a real browser yet. I'd like to start cross-browser and mobile checks this week, not at the end. I'm comfortable cutting the 3D showroom, wishlist, blog, search and emails, since they're all Should items. I don't yet know how long the Atelier brand pages will take, because the brand data is still pending from the owner, so I'll give a real estimate once I've seen it.","type":"say"},{"actions":["Diana: Start cross-browser and mobile checks this week.","Diana: Give a real estimate for the Atelier brand pages once the brand data has been seen."],"agent":"mark","decisions":["Diana is comfortable cutting the 3D showroom, wishlist, blog, search and emails, which are all Should items.","Cross-browser and mobile checks start this week rather than at the end.","The Atelier brand pages estimate is deferred until Diana has seen the brand data, which is still pending from the owner."],"seq":3,"t":"2026-12-06T20:15:47.390Z","text":"Summary","type":"summary"},{"seq":4,"t":"2026-12-06T20:15:47.752Z","text":"Meeting ended. 0 people were removed.","type":"end"}],"qmxca83zc":[{"seq":1,"t":"2026-12-06T20:16:37.402Z","text":"Meeting started in the Boardroom. 3 attendees. Each person has 150 seconds to speak; anyone who does not answer in time is removed from the room.","type":"start"},{"agent":"derek","round":1,"seq":2,"t":"2026-12-06T20:16:44.781Z","text":"Thanks both. From where I sit, three things threaten 23 December: Razorpay verification, which is the owner's step and only starts on the 7th; GST invoicing and brand data, which the owner still owes us; and nothing tested in a real browser yet. I'd cut the Should items now: 3D, wishlist, blog, search, and emails. Bruno, can you set up a browser test pass this week? Diana, can you chase the owner for dates on the brand data?","type":"say"},{"agent":"diana","round":1,"seq":3,"t":"2026-12-06T20:16:56.856Z","text":"Agreed on cutting the Should items. The 3D showroom is the biggest saving, and it only appears on hero moments anyway, so dropping it won't hurt the core flow. I'll chase the owner for brand data dates today, though I don't yet know whether he can commit to a specific day. Bruno, once the browser pass starts, could you tell me which Must pages you're covering first? I'll make sure the Atelier brand pages and the Swiss Grid layouts are ready for that test.","type":"say"},{"agent":"bruno","round":1,"seq":4,"t":"2026-12-06T20:17:11.008Z","text":"Agreed on cutting the Should items. Dropping the 3D showroom also means one less thing to test. For the browser pass, I'll start with the core Must flows: browsing the five launch categories, opening brand pages, and the core buying path. I haven't finalised the exact page list yet, so Diana, I'll send it to you today. One firm rule: every test runs only against shop2, never the old default database. Derek, I can't commit to a test date until we know when the brand data arrives.","type":"say"},{"actions":["Bruno: set up a browser test pass this week.","Diana: chase the owner for dates on the brand data today.","Bruno: send Diana the list of Must pages to be covered, today.","Bruno: start the browser test pass with the core Must flows: browsing the five launch categories, opening brand pages, and the core buying path.","Diana: make sure the Atelier brand pages and Swiss Grid layouts are ready for the browser test."],"agent":"mark","decisions":["Cut the Should items now: 3D showroom, wishlist, blog, search, and emails.","Browser tests run only against shop2, never the old default database.","Razorpay verification, GST invoicing and brand data, and untested browser flows are the three threats to 23 December."],"seq":5,"t":"2026-12-06T20:17:23.668Z","text":"Summary","type":"summary"},{"seq":6,"t":"2026-12-06T20:17:24.028Z","text":"Meeting ended. 0 people were removed.","type":"end"}]},"projects":[{"decisions":["Brands-only marketplace; brands join by invitation only.","Design: Swiss Grid base, Atelier on brand pages, 3D only for hero moments; light-only.","Launch categories: Clothing, Footwear, Beauty and Grooming, Home and Living, Electronics.","All new data lives only in the separate Firestore database shop2.","Returns follow Flipkart-style norms; refurbished and open-box items are not allowed.","Warranty claims are handled by the brand."],"files":[{"name":"PLAN.md","path":"docs/PLAN.md"},{"name":"SCOPE.md","path":"docs/SCOPE.md"},{"name":"DECISIONS.md","path":"docs/DECISIONS.md"},{"name":"DATA-MODEL.md","path":"docs/DATA-MODEL.md"},{"name":"SEO-PLAN.md","path":"docs/seo/SEO-PLAN.md"}],"launchDate":"2026-12-23","milestones":[{"date":"2026-12-06","done":true,"title":"Plan approved"},{"date":"2026-12-11","done":false,"title":"Design review, brands due"},{"date":"2026-12-16","done":false,"title":"QA pass 1, payments start"},{"date":"2026-12-19","done":false,"title":"Feature freeze, QA pass 2"},{"date":"2026-12-22","done":false,"title":"Go or no-go"},{"date":"2026-12-23","done":false,"title":"Launch"}],"name":"69Shop","notes":"From the approved plan and decisions log, 6 Dec 2026.","order":1,"phase":"Sprint 2: build","risks":[{"severity":"high","text":"Razorpay verification starts 7 Dec and approval can take days."},{"severity":"high","text":"No brand or product data supplied yet; needed by 11 Dec."},{"severity":"med","text":"Nothing has been tested in a real browser or on real phones yet."},{"severity":"med","text":"GST invoicing model needs a Chartered Accountant before checkout is built."},{"severity":"low","text":"GitHub Actions is billing-locked, so every deploy is manual."}],"status":"At risk","tagline":"Curated, brands-only marketplace for India","team":["derek","mark","diana","ethan","priya","kai","tess","dax","bruno","sofia","blake"],"id":"shop69"},{"decisions":["Live at focusuno.com. The old mydailyplanner web address forwards there.","Android app is com.focusuno.app, built with Capacitor and released through Google Play.","Email goes through Hostinger (info@focusuno.com).","Policy changes get their own numbered notice, shown once to users.","Deploy the admin panel first, then the live site."],"files":[{"name":"README.md","path":"~/FocusUno/README.md"},{"name":"Play release guide","path":"docs/PLAY-RELEASE.md"},{"name":"Admin panel guide","path":"docs/ADMIN.md"},{"name":"Security notes","path":"docs/SECURITY.md"},{"name":"UI improvement plan","path":"docs/UI-IMPROVEMENT-PLAN.md"},{"name":"Marketing","path":"docs/MARKETING.md"}],"launchDate":null,"milestones":[],"name":"FocusUno","notes":"From the repo on 6 Dec 2026: last commit 5 Dec (6.3.0, safe-area fix), working tree clean, branch v4-obsidian. Milestones and team are not confirmed. Tell Claude what to record.","order":2,"phase":"Release 6.3.0","risks":[],"status":"Live","tagline":"Offline-first personal planner: Android app, website and admin panel","team":[],"id":"focusuno"},{"decisions":["Never deploy to the live channel without sign-off. Client previews go to the client-preview channel.","The live site is notenough-072426.web.app. Restore points are tagged in git (live-2026-12-02, pre-3d-hero, strip-hero).","The original coming-soon page is kept in a separate folder (notenough) for restoring.","Secretlinen is the parent brand."],"files":[{"name":"README.md","path":"~/NotEnough/README.md"},{"name":"CHANGES.md and how to revert","path":"~/NotEnough/CHANGES.md"},{"name":"ASSETS.md","path":"~/NotEnough/ASSETS.md"},{"name":"All copy","path":"~/NotEnough/src/data/content.ts"},{"name":"Original coming-soon page","path":"~/notenough"}],"launchDate":null,"milestones":[],"name":"Not Enough","notes":"From the repo on 6 Dec 2026: Astro with GSAP and Lenis, last commit 5 Dec, branch main. Launch date, milestones and team are not confirmed.","order":3,"phase":"Version 2 redesign: the cutting table","risks":[{"severity":"med","text":"39 changed files are not yet committed, so recent work is not saved in git."}],"status":"Unknown","tagline":"Brand portfolio website for a clothing and accessories brand. No shop.","team":[],"id":"notenough"},{"decisions":["Test dashboard changes in the isolated QA project (secretlinen-qa-2026) before promoting to production.","Three roles: main admin, staff and author. Only the main admin manages users and roles.","Do not send real enquiries while testing in QA.","The QA project has its own sign-in accounts, database and storage."],"files":[{"name":"Client Studio guide","path":"~/secretlinen-india/CLIENT-STUDIO.md"},{"name":"Motion notes","path":"~/secretlinen-india/MOTION.md"},{"name":"Line-by-line copy","path":"~/secretlinen-india/Secret-Linen-Line-by-Line.md"}],"launchDate":null,"milestones":[],"name":"Secret Linen India","notes":"From the repo on 6 Dec 2026: static pages for hospitals, hotels, salons, spas, uniforms and mattresses, last commit 5 Dec, branch main. Launch date, milestones and team are not confirmed.","order":4,"phase":"Client Studio, in QA","risks":[{"severity":"low","text":"10 changed files are not yet committed."},{"severity":"low","text":"The QA project is linked to a billing account, so usage may incur charges."}],"status":"Unknown","tagline":"Linen and mattress supplier website with a Client Studio dashboard","team":[],"id":"secretlinen"}]}</script>
 <script>
 (function(){
 'use strict';
@@ -264,7 +281,7 @@ var AG=[
  {id:'blake',n:'Blake',r:'Blog Manager',room:'content',desk:[21.1,12.2,1.8,1],chair:[22,14.2],c:'#6FB5DA',hair:'#8A6A3A',skin:'#DDA97F'}
 ];
 var A={};AG.forEach(function(a,i){
-  a.lvl='work';a.fy=-1;a.x=a.chair[0];a.y=a.chair[1];a.cur=a.room;a.path=[];a.moving=false;a.seated=true;a.stand=false;
+  a.lvl='work';a.fy=-1;a.fdx=0;a.fdy=-1;a.x=a.chair[0];a.y=a.chair[1];a.cur=a.room;a.path=[];a.moving=false;a.seated=true;a.stand=false;
   a.state='desk';a.ph=i*1.7;a.delay=0;a.alpha=1;a.hidden=false;a.badge='';a.say=null;a.sayUntil=0;a.lastSaid='';a.seatVia=[];a.kickFx=0;a.after=null;
   A[a.id]=a});
 
@@ -281,7 +298,14 @@ function mixc(a,b,t){var pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);
   return 'rgb('+r+','+g+','+bl+')'}
 function darker(c,t){return mixc(c,'#000000',t)}
 function lighter(c,t){return mixc(c,'#ffffff',t)}
-function P(x,y,z){return [OX+(x-y)*TW/2, OY+(x+y)*TH/2-(z||0)]}
+var YAW=0,YAWT=0,YC=1,YS=0,PCX=14,PCY=10,NV={py:true,px:true,my:false,mx:false},UZ=1,PROBE=null,TAGS=[];
+function projRaw(x,y,z){var dx=x-PCX,dy=y-PCY,u=PCX+dx*YC-dy*YS,v=PCY+dx*YS+dy*YC;return [OX+(u-v)*TW/2,OY+(u+v)*TH/2-(z||0)]}
+function nvis(nx,ny){var a=projRaw(PCX,PCY,0),b=projRaw(PCX+nx,PCY+ny,0);return b[1]-a[1]>0.5}
+function setYaw(a){YAW=a;YC=Math.cos(a);YS=Math.sin(a);NV={py:nvis(0,1),px:nvis(1,0),my:nvis(0,-1),mx:nvis(-1,0)}}
+function P(x,y,z){if(PROBE)PROBE.push(x,y);return projRaw(x,y,z)}
+function depth(x,y){var dx=x-PCX,dy=y-PCY;return dx*(YC+YS)+dy*(YC-YS)}
+function placeTag(cx,ty){var n=0;while(n<6){var hit=false;for(var i=0;i<TAGS.length;i++){var q=TAGS[i];if(Math.abs(q[0]-cx)<30&&Math.abs(q[1]-ty)<13){hit=true;break}}if(!hit)break;ty-=13;n++}TAGS.push([cx,ty]);return ty}
+function frontOf(a){var fx=a.fdx||0,fy=(a.fdy==null?-1:a.fdy);var p0=projRaw(a.x,a.y,0),p1=projRaw(a.x+fx*.6,a.y+fy*.6,0);return p1[1]>=p0[1]}
 
 /* ================= canvas setup ================= */
 var canvas=$('#c'),ctx=canvas.getContext('2d');
@@ -292,11 +316,12 @@ var sctx=layer.getContext('2d');
 var G=ctx; /* current drawing target */
 function poly(pts,fill,stroke,lw){G.beginPath();G.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)G.lineTo(pts[i][0],pts[i][1]);G.closePath();if(fill){G.fillStyle=fill;G.fill()}if(stroke){G.strokeStyle=stroke;G.lineWidth=lw||1;G.stroke()}}
 function box(x,y,w,d,h,z0,c){var z=z0||0;
-  var top=[P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)];
-  var l=[P(x,y+d,z+h),P(x+w,y+d,z+h),P(x+w,y+d,z),P(x,y+d,z)];
-  var r=[P(x+w,y,z+h),P(x+w,y+d,z+h),P(x+w,y+d,z),P(x+w,y,z)];
-  poly(l,c.l,'rgba(0,0,0,.25)',.8);poly(r,c.r,'rgba(0,0,0,.25)',.8);poly(top,c.t,'rgba(255,255,255,.08)',.8)}
-function pal(base){return {t:lighter(base,.12),l:base,r:darker(base,.28)}}
+  if(NV.py)poly([P(x,y+d,z+h),P(x+w,y+d,z+h),P(x+w,y+d,z),P(x,y+d,z)],c.l,EDGE,.8);
+  if(NV.px)poly([P(x+w,y,z+h),P(x+w,y+d,z+h),P(x+w,y+d,z),P(x+w,y,z)],c.r,EDGE,.8);
+  if(NV.my)poly([P(x,y,z+h),P(x+w,y,z+h),P(x+w,y,z),P(x,y,z)],c.my||c.l,EDGE,.8);
+  if(NV.mx)poly([P(x,y,z+h),P(x,y+d,z+h),P(x,y+d,z),P(x,y,z)],c.mx||c.r,EDGE,.8);
+  poly([P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)],c.t,'rgba(255,255,255,.08)',.8)}
+function pal(base){return {t:lighter(base,.12),l:base,r:darker(base,.28),my:lighter(base,.05),mx:darker(base,.14)}}
 function ellipse(cx,cy,rx,ry,fill){G.beginPath();G.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);G.fillStyle=fill;G.fill()}
 function glow(x,y,r,col,a){var g=G.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));G.fillStyle=g;G.fillRect(x-r,y-r,r*2,r*2)}
 
@@ -311,85 +336,227 @@ function floorRoom(x,y,w,h,col,pat){
   else{for(var i2=0;i2<=w;i2++){var a1=P(x+i2,y),b1=P(x+i2,y+h);G.beginPath();G.moveTo(a1[0],a1[1]);G.lineTo(b1[0],b1[1]);G.strokeStyle='rgba(255,255,255,.04)';G.stroke()}
     for(var j2=0;j2<=h;j2++){var a2=P(x,y+j2),b2=P(x+w,y+j2);G.beginPath();G.moveTo(a2[0],a2[1]);G.lineTo(b2[0],b2[1]);G.strokeStyle='rgba(255,255,255,.04)';G.stroke()}}
   poly(pts,null,'rgba(0,0,0,.5)',2)}
-var GLASS='rgba(150,205,225,.10)',GLASS_EDGE='rgba(200,232,245,.55)';
-function wallY(x0,x1,y,h,gaps){ /* plane y=const spanning x */
+
+/* ================= rotation: the whole office can be turned and seen from every side ================= */
+var GLASS='rgba(150,205,225,.10)',GLASS_EDGE='rgba(200,232,245,.55)',EDGE='rgba(0,0,0,.25)';
+function wallY(x0,x1,y,h,gaps,inner){
+  inner=inner||0;var ghost=inner!==0&&!(inner>0?NV.py:NV.my);
+  var fill=ghost?'rgba(150,205,225,.035)':GLASS,edge=ghost?'rgba(200,232,245,.22)':GLASS_EDGE;
   var cur=x0,segs=[];gaps=(gaps||[]).slice().sort(function(a,b){return a[0]-b[0]});
   gaps.forEach(function(g){if(g[0]>cur)segs.push([cur,g[0]]);cur=g[1]});if(cur<x1)segs.push([cur,x1]);
-  segs.forEach(function(s){poly([P(s[0],y,h),P(s[1],y,h),P(s[1],y,0),P(s[0],y,0)],GLASS);G.beginPath();var a=P(s[0],y,h),b=P(s[1],y,h);G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.strokeStyle=GLASS_EDGE;G.lineWidth=1.5;G.stroke()});
-  gaps.forEach(function(g){[g[0],g[1]].forEach(function(px){var a=P(px,y,0),b=P(px,y,h);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.strokeStyle='rgba(220,240,250,.75)';G.lineWidth=2.5;G.stroke()});
-    var l=P(g[0],y,h),r=P(g[1],y,h);G.beginPath();G.moveTo(l[0],l[1]);G.lineTo(r[0],r[1]);G.strokeStyle='rgba(220,240,250,.75)';G.lineWidth=2.5;G.stroke()})}
-function wallX(x,y0,y1,h){ /* plane x=const spanning y */
-  poly([P(x,y0,h),P(x,y1,h),P(x,y1,0),P(x,y0,0)],GLASS);
-  var a=P(x,y0,h),b=P(x,y1,h);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.strokeStyle=GLASS_EDGE;G.lineWidth=1.5;G.stroke()}
+  segs.forEach(function(s){poly([P(s[0],y,h),P(s[1],y,h),P(s[1],y,0),P(s[0],y,0)],fill);var a=P(s[0],y,h),b=P(s[1],y,h);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.strokeStyle=edge;G.lineWidth=1.5;G.stroke()});
+  gaps.forEach(function(g){[g[0],g[1]].forEach(function(px){var a=P(px,y,0),b=P(px,y,h);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.strokeStyle='rgba(220,240,250,.7)';G.lineWidth=2.5;G.stroke()});
+    var l=P(g[0],y,h),r=P(g[1],y,h);G.beginPath();G.moveTo(l[0],l[1]);G.lineTo(r[0],r[1]);G.strokeStyle='rgba(220,240,250,.7)';G.lineWidth=2.5;G.stroke()})}
+function wallX(x,y0,y1,h,inner){
+  inner=inner||0;var ghost=inner!==0&&!(inner>0?NV.px:NV.mx);
+  poly([P(x,y0,h),P(x,y1,h),P(x,y1,0),P(x,y0,0)],ghost?'rgba(150,205,225,.035)':GLASS);
+  var a=P(x,y0,h),b=P(x,y1,h);G.beginPath();G.moveTo(a[0],a[1]);G.lineTo(b[0],b[1]);G.strokeStyle=ghost?'rgba(200,232,245,.22)':GLASS_EDGE;G.lineWidth=1.5;G.stroke()}
 function qY(x0,x1,y,z0,z1,fill,stroke){poly([P(x0,y,z1),P(x1,y,z1),P(x1,y,z0),P(x0,y,z0)],fill,stroke,1)}
 function qX(x,y0,y1,z0,z1,fill,stroke){poly([P(x,y0,z1),P(x,y1,z1),P(x,y1,z0),P(x,y0,z0)],fill,stroke,1)}
-function signY(text,x,y,z,col,size){G.save();var p=P(x,y,z);G.translate(p[0],p[1]);G.transform(1,.5,0,1,0,0);G.font='700 '+(size||16)+'px "Bricolage Grotesque",sans-serif';G.fillStyle=col;G.textBaseline='alphabetic';G.fillText(text,0,0);G.restore()}
-function signX(text,x,y,z,col,size){G.save();var p=P(x,y,z);G.translate(p[0],p[1]);G.transform(1,-.5,0,1,0,0);G.font='700 '+(size||16)+'px "Bricolage Grotesque",sans-serif';G.fillStyle=col;G.textBaseline='alphabetic';G.fillText(text,0,0);G.restore()}
+/* a flat drawing space on a vertical plane. axis 'y' = plane y=pos running along x; axis 'x' = plane x=pos running along y. Always reads left to right. */
+function inPlane(axis,pos,u0,W,z0,fn){
+  var A=axis==='y',pt=function(u){return A?P(u,pos,z0):P(pos,u,z0)};
+  var o=pt(u0),e=pt(u0+1),dx=e[0]-o[0],dy=e[1]-o[1],k=1/(TW/2);
+  if(dx<0){o=pt(u0+W);dx=-dx;dy=-dy}
+  G.save();G.transform(dx*k,dy*k,0,1,o[0],o[1]);fn(W*(TW/2));G.restore()}
+function planeText(axis,pos,u0,W,z0,text,col,size,weight){inPlane(axis,pos,u0,W,z0,function(wp){G.font=(weight||'700')+' '+(size||10)+'px "Bricolage Grotesque",sans-serif';G.fillStyle=col;G.textBaseline='alphabetic';G.fillText(text,0,0)})}
+function plainFacing(axis,inner){return axis==='y'?(inner>0?NV.py:NV.my):(inner>0?NV.px:NV.mx)}
 
-function buildStatic(){
-  G=sctx;G.setTransform(dpr,0,0,dpr,0,0);G.clearRect(0,0,CW,CH);
-  var h=istDate().getHours();var sky=skyColor(h),nt=night(h);
-  /* hall + rooms floors */
-  floorRoom(HALL.x,HALL.y,HALL.w,HALL.h,'#1D272D','concrete');
-  poly([P(0.5,9.55),P(27.5,9.55),P(27.5,10.45),P(0.5,10.45)],'rgba(95,140,160,.14)');
+/* ---- the two backgrounds: floors, walls, windows, wall decor. They draw to whatever G is. ---- */
+function windowsOn(axis,pos,lo,hi,step,sky,nt,inner){
+  if(!plainFacing(axis,inner))return;
+  var off=inner>0?.02:-.02;
+  for(var w=lo;w<hi;w+=step){
+    if(axis==='x'&&w>8.2&&w<11.2)continue;
+    var z1=P(axis==='y'?w:pos,axis==='y'?pos:w,46)[1],z0=P(axis==='y'?w:pos,axis==='y'?pos:w,14)[1];
+    var g=G.createLinearGradient(0,z1,0,z0);g.addColorStop(0,sky);g.addColorStop(1,nt?'#1B2E4D':lighter(sky,.35));
+    if(axis==='y')qY(w,w+1.7,pos+off,14,48,g,'rgba(230,245,252,.8)');else qX(pos+off,w,w+1.7,14,48,g,'rgba(230,245,252,.8)');
+    if(nt){for(var s=0;s<5;s++){var u=w+.2+((s*53)%14)/10,sz=18+((s*31)%26);var sp=axis==='y'?P(u,pos+off,sz):P(pos+off,u,sz);G.fillStyle='rgba(255,235,170,.8)';G.fillRect(sp[0],sp[1],1.6,1.6)}}
+    var m1=axis==='y'?P(w+.85,pos+off,48):P(pos+off,w+.85,48),m2=axis==='y'?P(w+.85,pos+off,14):P(pos+off,w+.85,14);G.beginPath();G.moveTo(m1[0],m1[1]);G.lineTo(m2[0],m2[1]);G.strokeStyle='rgba(230,245,252,.6)';G.lineWidth=1;G.stroke()}}
+function lightShafts(nt){
+  for(var sw=0.7;sw<27;sw+=2.3){
+    if(NV.py){var q0=P(sw,0,0),q1=P(sw+2.6,3.8,0),gs=G.createLinearGradient(q0[0],q0[1],q1[0],q1[1]);gs.addColorStop(0,nt?'rgba(120,160,255,.08)':'rgba(255,240,200,.17)');gs.addColorStop(1,'rgba(255,255,255,0)');poly([P(sw,0,0),P(sw+1.7,0,0),P(sw+4.3,3.8,0),P(sw+2.6,3.8,0)],gs)}
+    if(NV.my){var r0=P(sw,20,0),r1=P(sw+2.6,16.2,0),gt=G.createLinearGradient(r0[0],r0[1],r1[0],r1[1]);gt.addColorStop(0,nt?'rgba(120,160,255,.08)':'rgba(255,240,200,.17)');gt.addColorStop(1,'rgba(255,255,255,0)');poly([P(sw,20,0),P(sw+1.7,20,0),P(sw+4.3,16.2,0),P(sw+2.6,16.2,0)],gt)}}}
+function lightPools(keys,nt){keys.forEach(function(k){var r=ROOMS[k],c0=P(r.x+r.w/2,r.y+r.h/2,0),rad=r.w*TW*.34;G.save();G.translate(c0[0],c0[1]);G.scale(1,.55);var lg=G.createRadialGradient(0,0,0,0,0,rad);lg.addColorStop(0,nt?'rgba(255,214,150,.20)':'rgba(255,214,150,.10)');lg.addColorStop(1,'rgba(255,214,150,0)');G.fillStyle=lg;G.fillRect(-rad,-rad,rad*2,rad*2);G.restore()})}
+function contactShadows(list){list.forEach(function(q){for(var i=1;i<=4;i++){var o=q[4]/34*(i/4);poly([P(q[0]+o,q[1]+o),P(q[0]+q[2]+o,q[1]+o),P(q[0]+q[2]+o,q[1]+q[3]+o),P(q[0]+o,q[1]+q[3]+o)],'rgba(0,0,0,.075)')}})}
+function wallEdges(keys){for(var ao=0;ao<3;ao++){var w2=.16+ao*.16;keys.forEach(function(k){var r=ROOMS[k];poly([P(r.x,r.y),P(r.x+r.w,r.y),P(r.x+r.w,r.y+w2),P(r.x,r.y+w2)],'rgba(0,0,0,.07)');poly([P(r.x,r.y),P(r.x+w2,r.y),P(r.x+w2,r.y+r.h),P(r.x,r.y+r.h)],'rgba(0,0,0,.07)')})}}
+function baseboards(){
+  if(NV.py)qY(0,28,0.02,0,3,'#10171B',null);if(NV.my)qY(0,28,19.98,0,3,'#10171B',null);
+  if(NV.px)qX(0.02,0,20,0,3,'#10171B',null);if(NV.mx)qX(27.98,0,20,0,3,'#10171B',null)}
+function hallMarks(){
+  poly([P(0.5,9.55),P(27.5,9.55),P(27.5,10.45),P(0.5,10.45)],'rgba(95,140,160,.16)');
+  for(var cx=1.5;cx<26;cx+=2){poly([P(cx,9.75),P(cx+.5,10),P(cx,10.25),P(cx+.12,10)],'rgba(180,225,245,.30)')}}
+
+function backdropWork(){
+  var h=istDate().getHours(),sky=skyColor(h),nt=night(h);
+  floorRoom(HALL.x,HALL.y,HALL.w,HALL.h,'#26323A','concrete');hallMarks();
   ROOM_KEYS.forEach(function(k){var r=ROOMS[k];floorRoom(r.x,r.y,r.w,r.h,r.floor,r.pat)});
-  /* rugs */
-  poly([P(1.2,4.6),P(4.8,4.6),P(4.8,7.6),P(1.2,7.6)],'rgba(255,180,84,.10)','rgba(255,180,84,.25)',1.5);
-  poly([P(1.2,15.6),P(4.8,15.6),P(4.8,18.6),P(1.2,18.6)],'rgba(255,180,84,.10)','rgba(255,180,84,.25)',1.5);
-  poly([P(18.8,15.8),P(22.4,15.8),P(22.4,18.8),P(18.8,18.8)],'rgba(255,180,84,.10)','rgba(255,180,84,.25)',1.5);
-  /* door mats */
-  ROOM_KEYS.forEach(function(k){var r=ROOMS[k];var yy=r.side==='N'?9:11;var s=r.side==='N'?-.35:0;
-    poly([P(r.door-.5,yy+s),P(r.door+.5,yy+s),P(r.door+.5,yy+s+.35),P(r.door-.5,yy+s+.35)],'rgba(255,255,255,.12)')});
-  /* soft light from the windows, pools of light under the ceiling lamps */
-  for(var sw=0.7;sw<27;sw+=2.3){var q0=P(sw,0,0),q1=P(sw+2.6,3.8,0);var gs=G.createLinearGradient(q0[0],q0[1],q1[0],q1[1]);gs.addColorStop(0,nt?'rgba(120,160,255,.08)':'rgba(255,240,200,.17)');gs.addColorStop(1,'rgba(255,255,255,0)');poly([P(sw,0,0),P(sw+1.7,0,0),P(sw+4.3,3.8,0),P(sw+2.6,3.8,0)],gs)}
-  ROOM_KEYS.forEach(function(k){var r=ROOMS[k],c0=P(r.x+r.w/2,r.y+r.h/2,0),rad=r.w*TW*.34;G.save();G.translate(c0[0],c0[1]);G.scale(1,.55);var lg=G.createRadialGradient(0,0,0,0,0,rad);lg.addColorStop(0,nt?'rgba(255,214,150,.20)':'rgba(255,214,150,.10)');lg.addColorStop(1,'rgba(255,214,150,0)');G.fillStyle=lg;G.fillRect(-rad,-rad,rad*2,rad*2);G.restore()});
-  /* contact shadows under furniture (light comes from the windows, so shadows fall south east) */
-  SHADOWS.forEach(function(q){for(var i=1;i<=4;i++){var o=q[4]/34*(i/4);poly([P(q[0]+o,q[1]+o),P(q[0]+q[2]+o,q[1]+o),P(q[0]+q[2]+o,q[1]+q[3]+o),P(q[0]+o,q[1]+q[3]+o)],'rgba(0,0,0,.075)')}});
-  /* soft dark edge where floors meet the walls */
-  for(var ao=0;ao<3;ao++){var w2=.16+ao*.16;ROOM_KEYS.forEach(function(k){var r=ROOMS[k];poly([P(r.x,r.y),P(r.x+r.w,r.y),P(r.x+r.w,r.y+w2),P(r.x,r.y+w2)],'rgba(0,0,0,.07)');poly([P(r.x,r.y),P(r.x+w2,r.y),P(r.x+w2,r.y+r.h),P(r.x,r.y+r.h)],'rgba(0,0,0,.07)')})}
-  /* back walls */
-  wallY(0,28,0,60,[]);wallX(0,0,20,60);
-  [6,14,22].forEach(function(x){wallX(x,0,9,50)});
-  [6,12,18,23].forEach(function(x){wallX(x,11,20,50)});
-  var gaps=[];['design','eng','qa','content','war'].forEach(function(k){var d=ROOMS[k].door;gaps.push([d-.5,d+.5])});
-  wallY(0,28,11,44,gaps);
-  /* baseboards and frosted bands on the glass walls */
-  qY(0,28,0.02,0,3,'#10171B',null);qX(0.02,0,20,0,3,'#10171B',null);
-  var seg0=0;gaps.concat([[28,28]]).forEach(function(g){if(g[0]>seg0){qY(seg0,g[0],11.0,0,3,'rgba(16,23,27,.9)',null);qY(seg0,g[0],11.0,16,28,'rgba(255,255,255,.12)',null)}seg0=g[1]});
-  /* windows on the outer north wall */
-  for(var wx=0.7;wx<27;wx+=2.3){var gx=G.createLinearGradient(0,P(wx,0,46)[1],0,P(wx,0,14)[1]);gx.addColorStop(0,sky);gx.addColorStop(1,nt?'#1B2E4D':lighter(sky,.35));
-    qY(wx,wx+1.7,0.02,14,48,gx,'rgba(230,245,252,.8)');
-    if(nt){for(var s=0;s<5;s++){var sx2=wx+.2+((s*53)%14)/10,sz=18+((s*31)%26);var sp=P(sx2,0.02,sz);G.fillStyle='rgba(255,235,170,.8)';G.fillRect(sp[0],sp[1],1.6,1.6)}}
-    var m1=P(wx+.85,0.02,48),m2=P(wx+.85,0.02,14);G.beginPath();G.moveTo(m1[0],m1[1]);G.lineTo(m2[0],m2[1]);G.strokeStyle='rgba(230,245,252,.6)';G.stroke()}
-  for(var wy=0.8;wy<19;wy+=2.4){if(wy>8.2&&wy<11.2)continue;var gy=G.createLinearGradient(0,P(0.02,wy,46)[1],0,P(0.02,wy,14)[1]);gy.addColorStop(0,sky);gy.addColorStop(1,nt?'#1B2E4D':lighter(sky,.35));qX(0.02,wy,wy+1.7,14,48,gy,'rgba(230,245,252,.8)')}
-  /* room signs */
-  ROOM_KEYS.forEach(function(k){var r=ROOMS[k];var col=r.meet?'#FFB9A6':'#BFE3F2';
-    if(r.side==='N')signY(r.n.toUpperCase(),r.x+.4,0.05,54,col,15);else signY(r.n.toUpperCase(),r.x+.4,11.05,40,col,13)});
-  /* standup kanban */
-  qY(15,21,0.04,16,46,'#E9EEF0','rgba(0,0,0,.4)');
-  var cols=['#FFD166','#8BD3C7','#FF9AA2','#B5A8F0'];
-  for(var cx=0;cx<3;cx++){qY(15.3+cx*1.95,15.3+cx*1.95+.04,0.05,18,44,'#B8C4C8');
-    for(var cy=0;cy<3;cy++){var nx=15.4+cx*1.95+((cy*3)%2)*.15;qY(nx,nx+.6,0.05,36-cy*8,42-cy*8,cols[(cx+cy)%4],'rgba(0,0,0,.2)')}}
-  /* boardroom screen */
-  qY(8,12.5,0.04,18,46,'#0A1319','rgba(160,210,230,.7)');
-  qY(8.3,10.1,0.05,22,40,'rgba(127,208,255,.15)');
-  for(var bi=0;bi<5;bi++){var bh=8+((bi*7)%11);qY(10.5+bi*.35,10.75+bi*.35,0.05,22,22+bh,'#7FD0FF')}
-  /* design review tv */
-  qY(23.2,27,0.04,20,46,'#0A1319','rgba(160,210,230,.7)');
-  for(var ti=0;ti<4;ti++)qY(23.5+ti*.85,24.2+ti*.85,0.05,24,30+((ti*9)%10),['#FF7A5C','#FFB454','#7FD0FF','#5FD3A0'][ti]);
-  /* design studio moodboard on west wall */
-  qX(0.04,12.4,17.6,20,46,'#17212A','rgba(200,230,245,.4)');
-  for(var mi=0;mi<6;mi++){qX(0.05,12.6+(mi%3)*1.6,13.7+(mi%3)*1.6,(mi<3?36:24),(mi<3?44:32),['#D8678C','#FFB454','#7FD0FF','#9B7CCB','#5FD3A0','#F2B84B'][mi],'rgba(0,0,0,.25)')}
-  /* frames in the office */
-  qY(0.8,1.8,0.04,28,44,'#233341','rgba(255,180,84,.6)');qY(4.2,5.2,0.04,28,44,'#233341','rgba(255,180,84,.6)');
-  /* war room launch board */
-  qX(23.05,12.2,18.2,18,44,'#0A1319','rgba(255,122,92,.8)');
-  var days=Math.max(0,Math.ceil((Date.parse('2026-12-22T18:30:00Z')-Date.now())/86400000));
-  signX('LAUNCH 23 DEC',23.05,17.9,36,'#FFB9A6',11);signX(days+' DAYS TO GO',23.05,17.7,24,'#FF7A5C',15);
+  [[1.2,4.6,4.8,7.6],[1.2,15.6,4.8,18.6],[18.8,15.8,22.4,18.8]].forEach(function(q){poly([P(q[0],q[1]),P(q[2],q[1]),P(q[2],q[3]),P(q[0],q[3])],'rgba(255,180,84,.10)','rgba(255,180,84,.25)',1.5);poly([P(q[0]+.25,q[1]+.25),P(q[2]-.25,q[1]+.25),P(q[2]-.25,q[3]-.25),P(q[0]+.25,q[3]-.25)],null,'rgba(255,180,84,.16)',1)});
+  ROOM_KEYS.forEach(function(k){var r=ROOMS[k];var yy=r.side==='N'?9:11;var s=r.side==='N'?-.35:0;poly([P(r.door-.5,yy+s),P(r.door+.5,yy+s),P(r.door+.5,yy+s+.35),P(r.door-.5,yy+s+.35)],'rgba(255,255,255,.12)')});
+  lightShafts(nt);lightPools(ROOM_KEYS,nt);contactShadows(SHADOWS);wallEdges(ROOM_KEYS);
+  /* walls: the two far sides stand tall; the near sides turn to faint glass so you can still see the shape */
+  wallY(0,28,0,60,[],1);wallY(0,28,20,60,[],-1);wallX(0,0,20,60,1);wallX(28,0,20,60,-1);
+  [6,14,22].forEach(function(x){wallX(x,0,9,50,0)});[6,12,18,23].forEach(function(x){wallX(x,11,20,50,0)});
+  var gS=[],gN=[];['design','eng','qa','content','war'].forEach(function(k){var d=ROOMS[k].door;gS.push([d-.5,d+.5])});['office','board','stand','review'].forEach(function(k){var d=ROOMS[k].door;gN.push([d-.5,d+.5])});
+  wallY(0,28,11,16,gS,0);wallY(0,28,9,16,gN,0);
+  baseboards();
+  windowsOn('y',0,0.7,27,2.3,sky,nt,1);windowsOn('y',20,0.7,27,2.3,sky,nt,-1);windowsOn('x',0,0.8,19,2.4,sky,nt,1);windowsOn('x',28,0.8,19,2.4,sky,nt,-1);
+  if(NV.py){
+    qY(15,21,0.04,16,46,'#E9EEF0','rgba(0,0,0,.4)');var cols=['#FFD166','#8BD3C7','#FF9AA2','#B5A8F0'];
+    for(var cx=0;cx<3;cx++){qY(15.3+cx*1.95,15.3+cx*1.95+.04,0.05,18,44,'#B8C4C8');for(var cy=0;cy<3;cy++){var nx=15.4+cx*1.95+((cy*3)%2)*.15;qY(nx,nx+.6,0.05,36-cy*8,42-cy*8,cols[(cx+cy)%4],'rgba(0,0,0,.2)')}}
+    var days=Math.max(0,Math.ceil((Date.parse('2026-12-22T18:30:00Z')-Date.now())/86400000));
+    qY(15,21,0.04,47,57,'#0A1319','rgba(255,122,92,.8)');planeText('y',0.05,15.15,5.8,50.5,'LAUNCH 23 DEC  ·  '+days+' DAYS TO GO','#FF7A5C',7.2,'600');
+    qY(8,12.5,0.04,18,46,'#0A1319','rgba(160,210,230,.7)');qY(8.3,10.1,0.05,22,40,'rgba(127,208,255,.15)');for(var bi=0;bi<5;bi++){var bh=8+((bi*7)%11);qY(10.5+bi*.35,10.75+bi*.35,0.05,22,22+bh,'#7FD0FF')}
+    qY(23.2,27,0.04,20,46,'#0A1319','rgba(160,210,230,.7)');for(var ti=0;ti<4;ti++)qY(23.5+ti*.85,24.2+ti*.85,0.05,24,30+((ti*9)%10),['#FF7A5C','#FFB454','#7FD0FF','#5FD3A0'][ti]);
+    qY(0.8,1.8,0.04,28,44,'#233341','rgba(255,180,84,.6)');qY(4.2,5.2,0.04,28,44,'#233341','rgba(255,180,84,.6)')}
+  if(NV.px){qX(0.04,12.4,17.6,20,46,'#17212A','rgba(200,230,245,.4)');for(var mi=0;mi<6;mi++){qX(0.05,12.6+(mi%3)*1.6,13.7+(mi%3)*1.6,(mi<3?36:24),(mi<3?44:32),['#D8678C','#FFB454','#7FD0FF','#9B7CCB','#5FD3A0','#F2B84B'][mi],'rgba(0,0,0,.25)')}}
   /* exit door at the east end of the hall */
-  qX(28,9.4,10.6,0,38,'rgba(95,211,160,.18)','rgba(95,211,160,.9)');
-  signX('EXIT',28,10.35,46,'#5FD3A0',11);
-  G=ctx}
+  qX(28,9.4,10.6,0,38,'rgba(95,211,160,.18)','rgba(95,211,160,.9)');if(NV.mx)planeText('x',27.98,9.45,1.1,41,'EXIT','#5FD3A0',9,'700')}
+
+function backdropSocial(){
+  var h=istDate().getHours(),sky=skyColor(h),nt=night(h);
+  floorRoom(HALL.x,HALL.y,HALL.w,HALL.h,'#26323A','concrete');hallMarks();
+  SOC_KEYS.forEach(function(k){var r=ROOMS[k];floorRoom(r.x,r.y,r.w,r.h,r.floor,r.pat);
+    if(r.pat==='grass'){for(var i=0;i<r.w;i++)for(var j=0;j<r.h;j++){var v=((i*7+j*13)%5);if(v<2)topQ(r.x+i,r.y+j,1,1,0,'rgba(120,200,120,'+(.05+v*.03)+')',null)}poly([P(21.4,10.9),P(23.6,10.9),P(23.6,14.2),P(21.4,14.2)],'rgba(200,190,170,.18)')}
+    if(r.pat==='dance'){for(var i2=0;i2<r.w;i2++)for(var j2=0;j2<r.h;j2++)if((i2+j2)%2===0)topQ(r.x+i2,r.y+j2,1,1,0,'rgba(255,255,255,.03)',null)}
+    var yy=r.side==='N'?9:11,s=r.side==='N'?-.35:0;poly([P(r.door-.5,yy+s),P(r.door+.5,yy+s),P(r.door+.5,yy+s+.35),P(r.door-.5,yy+s+.35)],'rgba(255,255,255,.12)')});
+  poly([P(26.6,9.95),P(27.8,9.95),P(27.8,10.95),P(26.6,10.95)],'rgba(95,211,160,.25)','rgba(95,211,160,.9)',1.5);
+  lightShafts(nt);lightPools(SOC_KEYS,nt);contactShadows(SHADOWS2);wallEdges(SOC_KEYS);
+  wallY(0,28,0,60,[],1);wallY(0,28,20,60,[],-1);wallX(0,0,20,60,1);wallX(28,0,20,60,-1);
+  [9,19].forEach(function(x){wallX(x,0,9,50,0)});[10,17].forEach(function(x){wallX(x,11,20,50,0)});
+  var gS=[],gN=[];['cafe','library','garden'].forEach(function(k){var d=ROOMS[k].door;gS.push([d-.5,d+.5])});['game','party','pods'].forEach(function(k){var d=ROOMS[k].door;gN.push([d-.5,d+.5])});
+  wallY(0,28,11,16,gS,0);wallY(0,28,9,16,gN,0);
+  baseboards();
+  windowsOn('y',0,0.7,27,2.3,sky,nt,1);windowsOn('y',20,0.7,27,2.3,sky,nt,-1);windowsOn('x',0,0.8,19,2.4,sky,nt,1);windowsOn('x',28,0.8,19,2.4,sky,nt,-1);
+  if(NV.py){var days=Math.max(0,Math.ceil((Date.parse('2026-12-22T18:30:00Z')-Date.now())/86400000));
+    qY(10.6,17.4,0.04,22,46,'#2B1B3A','rgba(255,122,92,.8)');planeText('y',0.05,10.9,6.2,32,'LAUNCH IN '+days+' DAYS','#FF7A5C',11,'700');
+    qY(1,3.2,0.04,26,44,'#17212A','rgba(200,230,245,.4)');qY(3.8,6,0.04,26,44,'#17212A','rgba(200,230,245,.4)')}
+  if(NV.px)qX(0.04,12.4,15.6,20,44,'#1A2A22','rgba(95,211,160,.5)');
+  qX(28,9.4,10.6,0,38,'rgba(95,211,160,.18)','rgba(95,211,160,.9)');if(NV.mx)planeText('x',27.98,9.45,1.1,41,'LIFT','#5FD3A0',9,'700')}
+
+/* ---- layers, depth, probing ---- */
+var LAYERS={};function initLayers(){LAYERS={work:{c:layer,x:sctx,yaw:null},social:{c:layer2,x:sctx2,yaw:null}}}
+var DUMMY=(function(){var p=new Proxy(function(){},{get:function(t,k){if(k==='measureText')return function(){return{width:10}};return p},apply:function(){return p},set:function(){return true}});return p})();
+function backdropFor(lv){if(lv==='social')backdropSocial();else backdropWork()}
+function ensureLayer(lv){var L=LAYERS[lv];if(L.yaw===YAW)return L.c;G=L.x;G.setTransform(dpr,0,0,dpr,0,0);G.clearRect(0,0,CW,CH);backdropFor(lv);G=ctx;L.yaw=YAW;return L.c}
+function invalidateLayers(){LAYERS.work.yaw=null;LAYERS.social.yaw=null}
+function prepItems(list){
+  list.forEach(function(it){
+    var sG=G,sNV=NV;G=DUMMY;NV={py:true,px:true,my:true,mx:true};PROBE=[];
+    try{it.f(0)}catch(e){}
+    var b=PROBE;PROBE=null;G=sG;NV=sNV;
+    if(b.length){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(var i=0;i<b.length;i+=2){x0=Math.min(x0,b[i]);x1=Math.max(x1,b[i]);y0=Math.min(y0,b[i+1]);y1=Math.max(y1,b[i+1])}it.cx=(x0+x1)/2;it.cy=(y0+y1)/2}else{it.cx=PCX;it.cy=PCY}
+    it.fl=!!(it.fl||(it.k!=null&&it.k<1));if(it.seat)it.b=-.05})}
+
+/* ---- things on the walls and desks: clocks, calendars, desk props, status lamps ---- */
+function planeItem(axis,pos,u0,W,z0,inner,fn){
+  var off=inner>0?.03:-.03;
+  items.push({wall:true,f:function(t){
+    if(plainFacing(axis,inner))inPlane(axis,pos+off,u0,W,z0,fn);
+    else{inPlane(axis,pos-off,u0,W,z0,function(wp){G.fillStyle='#1B252C';G.fillRect(0,-30,wp,28)})}}})}
+function clockFace(wp){var n=istDate(),r=Math.min(wp/2-1,14),cx=wp/2,cy=-r-4;
+  G.fillStyle='#1B252C';G.beginPath();G.arc(cx,cy,r+2,0,6.3);G.fill();G.fillStyle='#EEF2F3';G.beginPath();G.arc(cx,cy,r,0,6.3);G.fill();
+  G.strokeStyle='#3A4650';G.lineWidth=1;for(var i=0;i<12;i++){var a=i*Math.PI/6;G.beginPath();G.moveTo(cx+Math.sin(a)*(r-1),cy-Math.cos(a)*(r-1));G.lineTo(cx+Math.sin(a)*(r-(i%3?2.6:4.4)),cy-Math.cos(a)*(r-(i%3?2.6:4.4)));G.stroke()}
+  var mm=n.getMinutes()+n.getSeconds()/60,hh=(n.getHours()%12)+mm/60;G.lineCap='round';
+  G.strokeStyle='#14202A';G.lineWidth=2.2;G.beginPath();G.moveTo(cx,cy);G.lineTo(cx+Math.sin(hh/12*6.283)*r*.5,cy-Math.cos(hh/12*6.283)*r*.5);G.stroke();
+  G.lineWidth=1.5;G.beginPath();G.moveTo(cx,cy);G.lineTo(cx+Math.sin(mm/60*6.283)*r*.78,cy-Math.cos(mm/60*6.283)*r*.78);G.stroke();
+  G.strokeStyle='#E0301E';G.lineWidth=.8;var ss=n.getSeconds()/60;G.beginPath();G.moveTo(cx,cy);G.lineTo(cx+Math.sin(ss*6.283)*r*.85,cy-Math.cos(ss*6.283)*r*.85);G.stroke();G.lineCap='butt'}
+function calendarFace(wp){
+  var n=istDate(),yr=n.getFullYear(),mo=n.getMonth(),today=n.getDate(),first=new Date(yr,mo,1).getDay(),dim=new Date(yr,mo+1,0).getDate();
+  var w=wp,hgt=Math.round(wp*1.15),x0=0,y0=-hgt-2;
+  G.fillStyle='#F4F1EA';G.fillRect(x0,y0,w,hgt);G.strokeStyle='rgba(0,0,0,.35)';G.lineWidth=1;G.strokeRect(x0,y0,w,hgt);
+  G.fillStyle='#C23B2B';G.fillRect(x0,y0,w,hgt*.22);G.fillStyle='#fff';G.font='700 '+Math.max(5,Math.round(w*.16))+'px "DM Mono",monospace';G.textAlign='center';
+  G.fillText(['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][mo]+' '+yr,w/2,y0+hgt*.16);
+  var cw=w/7,ch=(hgt*.72)/6,fs=Math.max(3.4,w*.1);G.font='500 '+fs+'px "DM Mono",monospace';
+  for(var d=1;d<=dim;d++){var idx=first+d-1,c=idx%7,r=Math.floor(idx/7),cx=x0+c*cw+cw/2,cy=y0+hgt*.25+r*ch+ch*.72;
+    if(d===today){G.fillStyle='#C23B2B';G.beginPath();G.arc(cx,cy-fs*.3,fs*.95,0,6.3);G.fill();G.fillStyle='#fff'}
+    else if(mo===11&&d===23&&yr===2026){G.strokeStyle='#2A3FD6';G.lineWidth=1;G.beginPath();G.arc(cx,cy-fs*.3,fs*.95,0,6.3);G.stroke();G.fillStyle='#2A3FD6'}
+    else G.fillStyle='#2A323A';
+    G.fillText(String(d),cx,cy)}
+  G.textAlign='left'}
+var DECOR=[
+ ['y',0,2.3,.9,30,1,'clock'],['y',0,3.0,1.0,20,1,'cal'],
+ ['y',0,13.0,.9,30,1,'clock'],['y',0,6.4,1.2,20,1,'cal'],
+ ['y',0,14.2,.7,30,1,'clock'],['y',0,21.25,.7,20,1,'cal'],
+ ['y',0,22.3,.7,30,1,'clock'],['y',0,27.15,.8,20,1,'cal'],
+ ['x',0,18.2,.8,26,1,'clock'],['x',0,11.3,.9,20,1,'cal'],
+ ['x',6,12.1,.9,30,1,'clock'],['x',6,14.2,1.2,20,1,'cal'],
+ ['x',12,12.1,.9,30,1,'clock'],['x',12,14.2,1.2,20,1,'cal'],
+ ['x',18,12.1,.9,30,1,'clock'],['x',18,14.2,1.2,20,1,'cal'],
+ ['x',23,12.1,1.0,30,1,'clock'],['x',23,13.8,2.6,16,1,'cal'],
+ ['y',0,7.2,.9,30,1,'clock','social'],['y',0,8.0,.9,20,1,'cal','social'],
+ ['y',0,18.0,.8,30,1,'clock','social'],['y',0,9.3,.9,20,1,'cal','social'],
+ ['y',0,21.0,.9,30,1,'clock','social'],['y',0,24.0,1.2,20,1,'cal','social'],
+ ['x',0,16.5,.9,30,1,'clock','social'],['x',0,18.0,1.0,20,1,'cal','social'],
+ ['x',10,12.6,.9,30,1,'clock','social'],['x',10,18.0,1.0,20,1,'cal','social']];
+var PROPS={
+ derek:[[0,0,.42,.3,1.6,'#3E6FA8'],[0,0,.42,.3,1.6,'#5E8A4C',1.6],[0,0,.42,.3,1.6,'#B5483A',3.2]],
+ mark:[[0,0,.46,.34,1.2,'#E9E6DD'],[.5,.1,.05,.2,1,'#222']],
+ diana:[[0,0,.42,.3,.8,'#1B252C'],[.5,0,.1,.1,1.2,'#D8678C'],[.5,.14,.1,.1,1.2,'#FFB454'],[.5,.28,.1,.1,1.2,'#7FD0FF']],
+ kai:[[.05,.05,.3,.3,1.5,'#3A4660'],[.1,.1,.2,.2,5,'#6FD0F0',1.5]],
+ ethan:[[0,0,.3,.3,3,'#F2D13C'],[.12,.05,.14,.14,2,'#F2D13C',3]],
+ priya:[[0,0,.34,.3,.8,'#F2E27C'],[.4,.05,.2,.2,4,'#1B252C']],
+ tess:[[0,0,.08,.2,3.2,'#2B3446'],[.14,0,.08,.2,3.2,'#2B3446'],[.28,0,.08,.2,3.2,'#2B3446']],
+ bruno:[[0,0,.22,.22,3.4,'#CFE8F2'],[.08,.08,.06,.06,1,'#C23B2B',1]],
+ dax:[[0,0,.3,.3,3,'#E09A4C'],[.08,.08,.14,.14,2,'#FFFFFF',3]],
+ sofia:[[0,0,.1,.3,.8,'#2A3FD6'],[.14,0,.1,.3,1.8,'#5FD3A0'],[.28,0,.1,.3,1.2,'#FFB454']],
+ blake:[[0,0,.4,.3,.9,'#C9553D'],[0,0,.4,.3,.9,'#4F8FC0',.9],[.02,.02,.36,.26,.9,'#E0A33C',1.8]]};
+function buildExtras(){
+  DECOR.forEach(function(d){
+    var lvl=d[7]==='social'?'social':'work';var saved=items;if(lvl==='social')items=items2;
+    planeItem(d[0],d[1]+.04,d[2],d[3],d[4],d[5],d[6]==='clock'?clockFace:calendarFace);
+    if(lvl==='social'){items2=items;items=saved}});
+  AG.forEach(function(a){
+    var d=a.desk,x=d[0],y=d[1],w=d[2],dp=d[3];
+    items.push({f:function(t){
+      var pr=PROPS[a.id]||[],bx=x+w-.58,by=y+.16;
+      pr.forEach(function(q){box(bx+q[0],by+q[1],q[2],q[3],q[4],15+(q[6]||0),pal(q[5]))});
+      /* nameplate on the front of the desk */
+      if(NV.py){qY(x+.1,x+Math.min(w-.7,1.1),y+dp+.01,3.5,10.5,'#22303A','rgba(255,255,255,.18)');planeText('y',y+dp+.012,x+.16,Math.min(w-.8,1.0),5.6,a.n.toUpperCase(),'#DDE7EC',5.2,'600')}
+      /* status lamp: green at the desk, amber in a meeting, red if removed */
+      var st=a.state,col=st==='kicked'?'#FF5468':st==='meeting'?'#FFB454':'#5FD3A0';
+      var lp=P(x+w*.5,y+.3,40);var pulse=.6+.4*Math.sin(t*2.4+a.ph);G.save();G.globalCompositeOperation='lighter';glow(lp[0],lp[1],16,col==='#5FD3A0'?'rgba(95,211,160,A)':col==='#FFB454'?'rgba(255,180,84,A)':'rgba(255,84,104,A)',.45*pulse);G.restore();
+      G.fillStyle=col;G.beginPath();G.arc(lp[0],lp[1],2.6,0,6.3);G.fill()}})});
+}
+
+/* ---- floating room labels, always readable and never hidden by furniture ---- */
+function drawLabels(social,t){
+  var keys=social?SOC_KEYS:ROOM_KEYS;
+  keys.forEach(function(k){
+    var r=ROOMS[k],p=P(r.x+r.w/2,r.y+r.h/2,70),live=(S.activeRoom===k),txt=r.n.toUpperCase();
+    var days=(k==='war')?Math.max(0,Math.ceil((Date.parse('2026-12-22T18:30:00Z')-Date.now())/86400000)):null;
+    G.font='600 11px "DM Mono",monospace';var w=G.measureText(txt).width+22+(live?36:0),w2=days!=null?G.measureText(days+' days to launch').width+14:0,ww=Math.max(w,w2),hh=days!=null?32:20;
+    var x=p[0]-ww/2,y=p[1]-hh/2;
+    G.fillStyle=live?'rgba(70,16,24,.94)':'rgba(8,14,18,.84)';G.strokeStyle=live?'#FF5468':(r.meet?'rgba(255,185,166,.8)':'rgba(191,227,242,.5)');G.lineWidth=1.2;
+    G.beginPath();if(G.roundRect)G.roundRect(x,y,ww,hh,9);else G.rect(x,y,ww,hh);G.fill();G.stroke();
+    G.fillStyle=live?'#FFD3CB':(r.meet?'#FFB9A6':'#CFE8F2');G.textAlign='center';G.fillText(txt,p[0]-(live?15:0),y+14);
+    if(live){var pu=.5+.5*Math.sin(t*4);G.fillStyle='rgba(255,84,104,'+(.55+.45*pu)+')';G.beginPath();G.arc(x+ww-30,y+10,4,0,6.3);G.fill();G.font='600 9px "DM Mono",monospace';G.fillStyle='#FFB9A6';G.textAlign='left';G.fillText('LIVE',x+ww-24,y+13.5)}
+    if(days!=null){G.font='500 9.5px "DM Mono",monospace';G.fillStyle='#FF7A5C';G.textAlign='center';G.fillText(days+' days to launch',p[0],y+27)}
+    G.textAlign='left'})}
+
+/* ---- camera: fit the whole office to the stage, orbit with the mouse, zoom with the wheel ---- */
+function fitCam(){
+  var xs=[],ys=[];[[0,0],[28,0],[28,20],[0,20]].forEach(function(c){var a=projRaw(c[0],c[1],0),b=projRaw(c[0],c[1],74);xs.push(a[0],b[0]);ys.push(a[1],b[1])});
+  var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  var w=x1-x0+40,h=y1-y0+24;return{x:(x0+x1)/2,y:(y0+y1)/2,z:Math.min(CW/w,CH/h)}}
+function updateCam(t){
+  var f=fitCam(),tx=f.x,ty=f.y,tz=f.z*UZ;
+  if(CAM.on){var sp=AG.filter(function(a){return (a.lvl||'work')===S.level&&!a.hidden&&a.say&&a.sayUntil>t*1000&&a.sx!=null})[0];
+    if(sp){tx=sp.sx;ty=sp.sy+30;tz=f.z*1.7}
+    else if(S.activeRoom&&ROOMS[S.activeRoom]&&(ROOMS[S.activeRoom].lvl||'work')===S.level){var r=ROOMS[S.activeRoom],pt=P(r.x+r.w/2,r.y+r.h/2,0);tx=pt[0];ty=pt[1]-20;tz=f.z*1.3}}
+  var k=.12;CAM.z+=(tz-CAM.z)*k;CAM.x+=(tx-CAM.x)*k;CAM.y+=(ty-CAM.y)*k;
+  var hw=CW/(2*CAM.z),hh=CH/(2*CAM.z);CAM.x=clamp(CAM.x,hw,CW-hw);CAM.y=clamp(CAM.y,hh,CH-hh)}
+function rotateBy(q){YAWT+=q*Math.PI/2}
+function resetView(){YAWT=Math.round(YAWT/(Math.PI*2))*Math.PI*2;UZ=1}
+var DRAG=null,DIDDRAG=false;
+function initOrbit(){
+  canvas.style.touchAction='pan-y';
+  canvas.addEventListener('pointerdown',function(e){DRAG={x:e.clientX,yaw:YAWT,moved:false}});
+  window.addEventListener('pointermove',function(e){if(!DRAG)return;var dx=e.clientX-DRAG.x;if(Math.abs(dx)>5)DRAG.moved=true;if(DRAG.moved){YAWT=DRAG.yaw+dx*.009;canvas.style.cursor='grabbing'}});
+  window.addEventListener('pointerup',function(){if(DRAG&&DRAG.moved){DIDDRAG=true;setTimeout(function(){DIDDRAG=false},60)}DRAG=null;canvas.style.cursor=hoverId?'pointer':'grab'});
+  canvas.addEventListener('wheel',function(e){e.preventDefault();UZ=clamp(UZ*(e.deltaY<0?1.12:.89),.8,2.6)},{passive:false});
+  canvas.style.cursor='grab';
+  var vc=$('#viewctl');if(vc)vc.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.dataset.a;if(a==='l')rotateBy(-1);else if(a==='r')rotateBy(1);else if(a==='z+')UZ=clamp(UZ*1.2,.8,2.6);else if(a==='z-')UZ=clamp(UZ/1.2,.8,2.6);else if(a==='reset')resetView()})}
 
 /* ================= dynamic furniture ================= */
 var items=[],SHADOWS=[];
@@ -426,7 +593,7 @@ function addDesk(d,id){items.push({k:d[0]+d[2]+d[1]+d[3]-1,f:function(t){
   box(d[0]+.2,d[1]+d[3]-.5,.2,.2,4,14,pal('#E4EDF0'))}})}
 function addChair2(c,face){
   var seatKey=c[0]+c[1]-.15;
-  items.push({k:seatKey,f:function(){var p=P(c[0],c[1],0);
+  items.push({k:seatKey,seat:true,f:function(){var p=P(c[0],c[1],0);
     G.strokeStyle='#0E161B';G.lineWidth=2.4;G.lineCap='round';
     for(var i=0;i<5;i++){var an=i*1.2566+.3;G.beginPath();G.moveTo(p[0],p[1]-3);G.lineTo(p[0]+Math.cos(an)*11,p[1]-1+Math.sin(an)*5.5);G.stroke();G.fillStyle='#0E161B';G.beginPath();G.arc(p[0]+Math.cos(an)*11,p[1]-1+Math.sin(an)*5.5,1.6,0,6.3);G.fill()}
     G.lineCap='butt';G.lineWidth=3;G.beginPath();G.moveTo(p[0],p[1]-3);G.lineTo(p[0],p[1]-9);G.stroke();
@@ -454,8 +621,6 @@ function buildItems(){
   ['board','review','war'].forEach(function(k){var tb=MEETS[k].table,cy=tb.y+tb.d/2;MEETS[k].seats.forEach(function(s){var dy=s.p[1]-cy;addChair2(s.p,Math.abs(dy)<.9?'E':dy<0?'S':'N')})});
   items.push({k:18.4+17.9,f:function(t){box(18.1,17.9,.9,.6,22,0,pal('#2B3944'));box(18.15,18.0,.8,.5,3,22,pal('#C9A06B'));box(18.25,18.05,.3,.3,6,25,pal('#C9D6DB'));var ep=P(18.4,18.2,34);G.fillStyle='rgba(255,180,84,.9)';G.fillRect(ep[0],ep[1],2,2)}});
   items.push({k:27.4+14,f:function(t){box(27.1,11.9,.8,.8,50,0,pal('#1B252C'));for(var u=0;u<9;u++){box(27.12,12.7,.76,.02,4,4+u*5,pal('#2C3A44'));var lp2=P(27.15+.62,12.72,6+u*5);G.fillStyle=((Math.floor(t*(2+u%3)+u)%3)?'#5FD3A0':'#FFB454');G.fillRect(lp2[0],lp2[1],2,2);G.fillRect(lp2[0]-6,lp2[1],2,2)}}});
-  items.push({k:0.2,f:function(t){var n=istDate(),cx=11.4,p=P(cx,0.07,40),r=13;G.save();G.translate(p[0],p[1]);G.transform(1,.5,0,1,0,0);G.beginPath();G.arc(0,0,r,0,6.3);G.fillStyle='#E9EEF0';G.fill();G.lineWidth=2;G.strokeStyle='#1B252C';G.stroke();
-    var mm=n.getMinutes()+n.getSeconds()/60,hh=(n.getHours()%12)+mm/60;G.lineCap='round';G.strokeStyle='#1B252C';G.lineWidth=2.4;G.beginPath();G.moveTo(0,0);G.lineTo(Math.sin(hh/12*6.283)*r*.5,-Math.cos(hh/12*6.283)*r*.5);G.stroke();G.lineWidth=1.6;G.beginPath();G.moveTo(0,0);G.lineTo(Math.sin(mm/60*6.283)*r*.8,-Math.cos(mm/60*6.283)*r*.8);G.stroke();G.restore()}});
   addSofa(1.4,9.2,2.6);addSofa(19,9.2,2.6);addCooler(11.4,9.5);addCooler(15.8,9.5);items.push({k:25+9.8,f:function(t){box(23.4,9.15,2.6,.7,16,0,pal('#2B3944'));box(23.4,9.15,2.6,.7,2,16,pal('#C9A06B'));box(24.0,9.3,.4,.4,9,18,pal('#C9D6DB'));var sp=P(24.2,9.5,29);G.strokeStyle='rgba(255,255,255,.3)';G.lineWidth=1.4;G.beginPath();G.moveTo(sp[0],sp[1]);G.quadraticCurveTo(sp[0]+3,sp[1]-6-Math.sin(t*2)*2,sp[0]-1,sp[1]-12);G.stroke()}});
   /* coffee station in content room, bookshelf in office */
   items.push({k:22.4+17.6,f:function(){box(22.2,17.2,.7,.5,20,0,DARK);box(22.2,17.2,.7,.5,2,20,pal('#FFB454'))}});
@@ -484,7 +649,7 @@ function drawAgent(a,t,hov){
   G.moveTo(p[0]-8,top+7);G.lineTo(p[0]-11+tw,hipY-4+(seated?-2:3)-gest);G.moveTo(p[0]+8,top+7);G.lineTo(p[0]+11-tw,hipY-4+(seated?-2:3)+gest);G.stroke();G.lineCap='butt';
   /* head */
   var hy=top-8-bob*.3;
-  var back=a.fy<0,longHair=(a.id==='priya'||a.id==='diana'||a.id==='sofia'||a.id==='tess');
+  var back=!frontOf(a),longHair=(a.id==='priya'||a.id==='diana'||a.id==='sofia'||a.id==='tess');
   ellipse(p[0],hy,8.4,8.8,a.skin);
   G.fillStyle=a.hair;
   if(back){G.beginPath();G.ellipse(p[0],hy-.6,8.9,9.2,0,0,Math.PI*2);G.fill();if(longHair){G.beginPath();G.ellipse(p[0],hy+6,7.6,7,0,0,Math.PI*2);G.fill()}
@@ -493,7 +658,7 @@ function drawAgent(a,t,hov){
     G.fillStyle='#16110D';G.fillRect(p[0]-4,hy-.5,1.8,1.8);G.fillRect(p[0]+2.4,hy-.5,1.8,1.8);
     if(speaking){G.fillStyle='#7A2E22';var mo=1+Math.abs(Math.sin(t*11))*2.2;G.fillRect(p[0]-1.5,hy+3.2,3,mo)}}
   /* name tag */
-  var ty=hy-18;G.font='500 11px "DM Mono",monospace';var tw2=G.measureText(a.n).width+14;
+  var ty=placeTag(p[0],hy-18);G.font='500 11px "DM Mono",monospace';var tw2=G.measureText(a.n).width+14;
   G.fillStyle=hov?'rgba(127,208,255,.95)':'rgba(8,14,18,.82)';G.beginPath();G.roundRect?G.roundRect(p[0]-tw2/2,ty-10,tw2,15,7):G.rect(p[0]-tw2/2,ty-10,tw2,15);G.fill();
   G.fillStyle=hov?'#06121A':'#E4EDF0';G.textAlign='center';G.fillText(a.n,p[0],ty+1);G.textAlign='left';
   if(a.badge){G.fillStyle='#FF5468';G.beginPath();G.arc(p[0]+tw2/2+2,ty-8,6,0,Math.PI*2);G.fill();G.fillStyle='#fff';G.font='700 9px "DM Mono",monospace';G.textAlign='center';G.fillText('!',p[0]+tw2/2+2,ty-5);G.textAlign='left'}
@@ -557,8 +722,9 @@ function routeAgent(a,destKey,seat,delay,sit,stand){
   if(dl!==(a.lvl||'work')){var p1=exitPath(a);p1.push(LIFT.slice());var ghost={cur:'hall',x:LIFT[0],y:LIFT[1],seatVia:[],seatAng:null};a.path=p1;a.pending={lvl:dl,path:pathTo(ghost,destKey,seat)};a.pendingCur='hall'}
   else{a.path=pathTo(a,destKey,seat);a.pendingCur=destKey}
   a.seatVia=(dr&&dr.meet&&seat&&seat.via)?seat.via:[];a.seatAng=ringSeat?seat.ang:null;a.seatC=ringSeat?seat.c:null;a.seatRad=ringSeat?seat.rad:null}
+function faceVec(key,pos){if(key==='library')return[0,1];var m=MEETS[key];if(m&&m.table){var t=m.table,cx=t.t==='c'?t.cx:t.x+t.w/2,cy=t.t==='c'?t.cy:t.y+t.d/2,dx=cx-pos[0],dy=cy-pos[1],l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}return ROOMS[key]?[0,-1]:[0,1]}
 function faceFor(key,pos){if(key==='library')return 1;var m=MEETS[key];if(m&&m.table){var t=m.table,cy=t.t==='c'?t.cy:t.y+t.d/2;return cy>pos[1]?1:-1}return ROOMS[key]?-1:1}
-function snapTo(a,destKey,pos,sit,stand,via,ang,cen,rad){a.seatAng=ang==null?null:ang;a.seatC=cen||null;a.seatRad=rad||null;a.x=pos[0];a.y=pos[1];a.cur=destKey;if(ROOMS[destKey])a.lvl=ROOMS[destKey].lvl||'work';a.fy=faceFor(destKey,pos);a.path=[];a.pending=null;a.lift=null;a.moving=false;a.seated=!!sit;a.stand=!!stand;a.seatVia=via||[]}
+function snapTo(a,destKey,pos,sit,stand,via,ang,cen,rad){a.seatAng=ang==null?null:ang;a.seatC=cen||null;a.seatRad=rad||null;a.x=pos[0];a.y=pos[1];a.cur=destKey;if(ROOMS[destKey])a.lvl=ROOMS[destKey].lvl||'work';a.fy=faceFor(destKey,pos);var fv=faceVec(destKey,pos);a.fdx=fv[0];a.fdy=fv[1];a.path=[];a.pending=null;a.lift=null;a.moving=false;a.seated=!!sit;a.stand=!!stand;a.seatVia=via||[]}
 function stepAgent(a,dt){
   if(a.hidden){return}
   if(a.delay>0){a.delay-=dt;return}
@@ -569,8 +735,8 @@ function stepAgent(a,dt){
   if(!a.path.length){a.moving=false;return}
   a.moving=true;var tgt=a.path[0],dx=tgt[0]-a.x,dy=tgt[1]-a.y,d=Math.hypot(dx,dy),step=3.4*dt;
   if(d<=step){a.x=tgt[0];a.y=tgt[1];a.path.shift();
-    if(!a.path.length){if(a.pending){a.moving=false;a.lift='out';return}a.moving=false;a.cur=a.pendingCur||a.cur;a.seated=!!a.destSit;a.fy=faceFor(a.cur,[a.x,a.y]);if(a.onArrive){var f=a.onArrive;a.onArrive=null;f()}}}
-  else{a.x+=dx/d*step;a.y+=dy/d*step;if(Math.abs(dy)>.05)a.fy=dy>0?1:-1;if(a.cur!=='hall'&&Math.abs(a.y-10)<.9)a.cur='hall'}
+    if(!a.path.length){if(a.pending){a.moving=false;a.lift='out';return}a.moving=false;a.cur=a.pendingCur||a.cur;a.seated=!!a.destSit;a.fy=faceFor(a.cur,[a.x,a.y]);var fv2=faceVec(a.cur,[a.x,a.y]);a.fdx=fv2[0];a.fdy=fv2[1];if(a.onArrive){var f=a.onArrive;a.onArrive=null;f()}}}
+  else{a.x+=dx/d*step;a.y+=dy/d*step;if(Math.abs(dy)>.05)a.fy=dy>0?1:-1;a.fdx=dx/d;a.fdy=dy/d;if(a.cur!=='hall'&&Math.abs(a.y-10)<.9)a.cur='hall'}
   if(a.fading){a.alpha=Math.max(0,a.alpha-dt*.8);if(a.alpha<=0){a.hidden=true;a.fading=false}}}
 
 /* ================= meetings: state, events, playback ================= */
@@ -643,7 +809,8 @@ function selectMeeting(id,opts){
   var fresh=m.status==='live'&&(Date.now()-Date.parse(m.startedAt))<25000;
   if(m.status==='live')seatAttendees(m,!fresh);
   renderHeader();refreshUI();
-  if(!S.db)return;
+  if(!S.db){seedEvents(id,m);return}
+  setTimeout(function(){if(S.sel===id&&S.evFirst&&SEED&&SEED.events&&SEED.events[id])seedEvents(id,m)},6000);
   if(m.status==='live'&&m.mode==='quick')watchLock(id);
   var seen={};
   S.evUnsub=S.db.collection('meetings/'+id+'/events').onSnapshot(function(snap){
@@ -726,24 +893,26 @@ function frame(ts){
     var t=ts/1000,dt=Math.min(.1,lastT?t-lastT:.016);lastT=t;
     AG.forEach(function(a){a.dance=(S.activeRoom==='party'||S.activeRoom==='game')&&a.state==='meeting'&&!a.moving&&!(a.sayUntil>t*1000);stepAgent(a,dt)});
     if(S.level!=='hub'){
-      var social=S.level==='social';updateCam(t);var Z=CAM.z;
+      var social=S.level==='social';
+      if(Math.abs(YAWT-YAW)>.0004){YAW+=(YAWT-YAW)*.2;if(Math.abs(YAWT-YAW)<.0004)YAW=YAWT;setYaw(YAW)}
+      var turning=Math.abs(YAWT-YAW)>.0004||(DRAG&&DRAG.moved);
+      updateCam(t);var Z=CAM.z;
       G=ctx;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
       ctx.setTransform(dpr*Z,0,0,dpr*Z,dpr*(CW/2-CAM.x*Z),dpr*(CH/2-CAM.y*Z));
-      ctx.drawImage(social?layer2:layer,0,0,CW,CH);
+      if(turning)backdropFor(S.level);else ctx.drawImage(ensureLayer(S.level),0,0,CW,CH);
       var ar=S.activeRoom&&ROOMS[S.activeRoom]&&(ROOMS[S.activeRoom].lvl||'work')===S.level?ROOMS[S.activeRoom]:null;
       if(ar){var pu=.5+.5*Math.sin(t*3);poly([P(ar.x,ar.y),P(ar.x+ar.w,ar.y),P(ar.x+ar.w,ar.y+ar.h),P(ar.x,ar.y+ar.h)],'rgba(255,122,92,'+(.05+.05*pu)+')','rgba(255,122,92,'+(.55+.4*pu)+')',3)}
-      if(((t*60)|0)%12===0){updateBanner();updateTabs()}
-      var list=(social?items2:items).map(function(i){return{k:i.k,f:i.f}});
-      AG.forEach(function(a){if((a.lvl||'work')===S.level)list.push({k:a.x+a.y,f:function(tt){drawAgent(a,tt,hoverId===a.id)}})});
-      list.sort(function(x,y){return x.k-y.k});
+      if((window.__fn=(window.__fn||0)+1)%6===0){updateBanner();updateTabs()}
+      TAGS.length=0;
+      var list=[];(social?items2:items).forEach(function(i){list.push({d:i.fl?-1e6:depth(i.cx,i.cy)+(i.b||0),f:i.f})});
+      AG.forEach(function(a){if((a.lvl||'work')===S.level)list.push({d:depth(a.x,a.y),f:function(tt){drawAgent(a,tt,hoverId===a.id)}})});
+      list.sort(function(x,y){return x.d-y.d});
       list.forEach(function(o){o.f(t)});
-      var h=istDate().getHours(),nt=night(h);
+      var nt=night(istDate().getHours());
       if(!social){ctx.globalCompositeOperation='lighter';AG.forEach(function(a){var d=a.desk;var lp=P(d[0]+d[2]-.31,d[1]+.34,24);glow(lp[0],lp[1],60,'rgba(255,180,84,A)',nt?.22:.1)});ctx.globalCompositeOperation='source-over'}
       else drawPartyFx(t);
       if(nt){ctx.fillStyle='rgba(6,12,28,.16)';ctx.fillRect(0,0,CW,CH)}
-      if(ar){var pm=ar.side==='N'?P(ar.x+ar.w-1.2,0.05,54):P(ar.x+ar.w-1.2,11.05,40);var pulse=.5+.5*Math.sin(t*4);
-        ctx.fillStyle='rgba(255,84,104,'+(.55+.45*pulse)+')';ctx.beginPath();ctx.arc(pm[0],pm[1]-6,6,0,Math.PI*2);ctx.fill();
-        ctx.font='600 10px "DM Mono",monospace';ctx.fillStyle='#FFB9A6';ctx.fillText('LIVE',pm[0]+10,pm[1]-2)}
+      drawLabels(social,t);
       AG.forEach(function(a){if((a.lvl||'work')===S.level)drawBubble(a,t)});if(ar)drawOwnerBubble(t)}
   }catch(e){if(!errOnce){errOnce=true;console.error('studio frame error',e)}}
   requestAnimationFrame(frame)}
@@ -752,9 +921,9 @@ function frame(ts){
 function pick(ev){var rc=canvas.getBoundingClientRect(),k=CW/rc.width;var sx=(ev.clientX-rc.left)*k,sy=(ev.clientY-rc.top)*k;
   var mx=(sx-CW/2)/CAM.z+CAM.x,my=(sy-CH/2)/CAM.z+CAM.y;var best=null,bd=1e9;
   AG.forEach(function(a){if(a.hidden||a.sx==null||(a.lvl||'work')!==S.level)return;var d=Math.hypot(mx-a.sx,my-(a.sy+16));if(d<30&&d<bd){bd=d;best=a.id}});return best}
-canvas.addEventListener('mousemove',function(e){var id=pick(e);if(id!==hoverId){hoverId=id;canvas.style.cursor=id?'pointer':'default'}});
+canvas.addEventListener('mousemove',function(e){var id=pick(e);if(id!==hoverId){hoverId=id;if(!(DRAG&&DRAG.moved))canvas.style.cursor=id?'pointer':'grab'}});
 canvas.addEventListener('mouseleave',function(){hoverId=null});
-canvas.addEventListener('click',function(e){var id=pick(e);S.selAgent=id;AG.forEach(function(a){a.sel=a.id===id});refreshUI()});
+canvas.addEventListener('click',function(e){if(DIDDRAG)return;var id=pick(e);S.selAgent=id;AG.forEach(function(a){a.sel=a.id===id});refreshUI()});
 $('#roster').addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(!b)return;S.selAgent=b.dataset.id;AG.forEach(function(a){a.sel=a.id===S.selAgent});refreshUI()});
 $('#mSel').addEventListener('change',function(e){S.followLive=false;selectMeeting(e.target.value)});
 $('#replay').addEventListener('click',replay);
@@ -868,7 +1037,7 @@ function buildDeck(){
   $('#dkTopic').addEventListener('input',function(e){C.topic=e.target.value;syncDeck()});
   $('#dkLimit').addEventListener('change',function(e){C.limit=+e.target.value;syncDeck()});
   $('#dkSay').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ownerSay()}});
-  syncDeck()}
+  makeCollapsible(d,'Call a meeting');syncDeck()}
 function onDeckClick(e){
   var t=e.target.closest('button');if(!t||t.disabled)return;
   if(t.dataset.team!=null){var ids=TEAMS[+t.dataset.team][1];var all=ids.every(function(i){return C.who[i]});ids.forEach(function(i){if(all)delete C.who[i];else C.who[i]=true})}
@@ -894,7 +1063,7 @@ function syncDeck(){
   document.querySelectorAll('#dkMode [data-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===C.mode));b.disabled=R.running});
   if($('#dkTopic').value!==C.topic)$('#dkTopic').value=C.topic;$('#dkTopic').disabled=R.running;$('#dkLimit').value=String(C.limit);$('#dkLimit').disabled=R.running;
   $('#dkModeNote').textContent=C.mode==='quick'?'Runs here and now. Each person speaks through Claude from a built-in briefing, so they know the plan as of 6 Dec but cannot open project files.':'Sends the request to Claude in your session. The real agents run it, read the project files, and can change them. It starts when you send it.';
-  $('#dkSummary').textContent=n?(n+(n===1?' person':' people')+' · '+ROOMS[room].n+' · '+C.limit+' s each'):'Choose who to call';
+  $('#dkSummary').textContent=n?(n+(n===1?' person':' people')+' · '+ROOMS[room].n+' · '+C.limit+' s each'):'Choose who to call';var _hs=$('#deck .dk-sum');if(_hs)_hs.textContent=R.running?'A meeting is running':(n?(n+(n===1?' person':' people')+' · '+ROOMS[room].n):'Pick people, a room and a topic');
   var can=S.canEdit&&!R.running,st=$('#dkStart');st.disabled=!(can&&n&&C.topic.trim().length>3);st.textContent=C.mode==='quick'?'Start meeting':'Send to Claude';
   $('#dkLive').hidden=!R.running;st.parentNode.hidden=R.running;
   if(!MSGSTICKY&&!R.running){if(!S.canEdit)setMsg('You are viewing only. Open this page as the owner to call meetings.');else if(C.mode==='quick'&&!S.sample)setMsg('Quick meetings need Claude access in this view. Use a working session instead.','bad');else setMsg('')}
@@ -922,6 +1091,7 @@ async function turn(a,cfg,extra){
 async function startFromDeck(){
   var ids=whoList(),room=roomChoice(),topic=C.topic.trim();
   if(!ids.length||topic.length<4)return;
+  collapseDeck('deck');
   var cfg={order:ids,room:room,topic:topic,limit:C.limit,social:R.socialKind||null};R.socialKind=null;
   if(C.mode==='working'){await sendRequest(cfg);return}
   if(!S.sample){msg('Quick meetings are not available in this view.','bad');return}
@@ -993,6 +1163,7 @@ async function initControls(){
   try{var u=await claude.use('user');S.canEdit=u?!!(await u.canEdit()):false}catch(e){S.canEdit=false}
   try{S.sample=await claude.use('sample')}catch(e){S.sample=null}
   try{S.room=await claude.use('room')}catch(e){S.room=null}
+  try{var uu=await claude.use('user');if(uu&&!(await uu.isOwner()))lockStudio()}catch(e){}
   syncDeck();syncDeck2();renderBanner();checkMilestoneOffers()}
 
 
@@ -1076,37 +1247,6 @@ function buildSocialItems(){
   addPlant(.4,9.3,1);addPlant(27.3,9.3,1);addSofa(11,9.2,2.6);addSofa(18.6,9.2,2.6);drawLift();
   var out=items;items=savedItems;items2=out;SHADOWS2=SHADOWS;SHADOWS=savedShadows}
 
-function buildSocialStatic(){
-  G=sctx2;G.setTransform(dpr,0,0,dpr,0,0);G.clearRect(0,0,CW,CH);
-  var h=istDate().getHours(),sky=skyColor(h),nt=night(h);
-  floorRoom(HALL.x,HALL.y,HALL.w,HALL.h,'#1D272D','concrete');
-  poly([P(0.5,9.55),P(27.5,9.55),P(27.5,10.45),P(0.5,10.45)],'rgba(95,140,160,.14)');
-  SOC_KEYS.forEach(function(k){var r=ROOMS[k];floorRoom(r.x,r.y,r.w,r.h,r.floor,r.pat);
-    if(r.pat==='grass'){for(var i=0;i<r.w;i++)for(var j=0;j<r.h;j++){var v=((i*7+j*13)%5);if(v<2)topQ(r.x+i,r.y+j,1,1,0,'rgba(120,200,120,'+(.05+v*.03)+')',null)}
-      poly([P(21.4,10.9),P(23.6,10.9),P(23.6,14.2),P(21.4,14.2)],'rgba(200,190,170,.18)')}
-    if(r.pat==='dance'){for(var i2=0;i2<r.w;i2++)for(var j2=0;j2<r.h;j2++)if((i2+j2)%2===0)topQ(r.x+i2,r.y+j2,1,1,0,'rgba(255,255,255,.03)',null)}
-    var yy=r.side==='N'?9:11,s=r.side==='N'?-.35:0;poly([P(r.door-.5,yy+s),P(r.door+.5,yy+s),P(r.door+.5,yy+s+.35),P(r.door-.5,yy+s+.35)],'rgba(255,255,255,.12)')});
-  poly([P(26.6,9.95),P(27.8,9.95),P(27.8,10.95),P(26.6,10.95)],'rgba(95,211,160,.25)','rgba(95,211,160,.9)',1.5);
-  for(var sw=0.7;sw<27;sw+=2.3){var q0=P(sw,0,0),q1=P(sw+2.6,3.8,0);var gs=G.createLinearGradient(q0[0],q0[1],q1[0],q1[1]);gs.addColorStop(0,nt?'rgba(120,160,255,.08)':'rgba(255,240,200,.17)');gs.addColorStop(1,'rgba(255,255,255,0)');poly([P(sw,0,0),P(sw+1.7,0,0),P(sw+4.3,3.8,0),P(sw+2.6,3.8,0)],gs)}
-  SOC_KEYS.forEach(function(k){var r=ROOMS[k],c0=P(r.x+r.w/2,r.y+r.h/2,0),rad=r.w*TW*.34;G.save();G.translate(c0[0],c0[1]);G.scale(1,.55);var lg=G.createRadialGradient(0,0,0,0,0,rad);lg.addColorStop(0,'rgba(255,214,150,'+(nt?.20:.10)+')');lg.addColorStop(1,'rgba(255,214,150,0)');G.fillStyle=lg;G.fillRect(-rad,-rad,rad*2,rad*2);G.restore()});
-  SHADOWS2.forEach(function(q){for(var i=1;i<=4;i++){var o=q[4]/34*(i/4);poly([P(q[0]+o,q[1]+o),P(q[0]+q[2]+o,q[1]+o),P(q[0]+q[2]+o,q[1]+q[3]+o),P(q[0]+o,q[1]+q[3]+o)],'rgba(0,0,0,.075)')}});
-  for(var ao=0;ao<3;ao++){var w2=.16+ao*.16;SOC_KEYS.forEach(function(k){var r=ROOMS[k];poly([P(r.x,r.y),P(r.x+r.w,r.y),P(r.x+r.w,r.y+w2),P(r.x,r.y+w2)],'rgba(0,0,0,.07)');poly([P(r.x,r.y),P(r.x+w2,r.y),P(r.x+w2,r.y+r.h),P(r.x,r.y+r.h)],'rgba(0,0,0,.07)')})}
-  wallY(0,28,0,60,[]);wallX(0,0,20,60);[9,19].forEach(function(x){wallX(x,0,9,50)});[10,17].forEach(function(x){wallX(x,11,20,50)});
-  var gaps=[];['cafe','library','garden'].forEach(function(k){var d=ROOMS[k].door;gaps.push([d-.5,d+.5])});
-  wallY(0,28,11,44,gaps);
-  qY(0,28,0.02,0,3,'#10171B',null);qX(0.02,0,20,0,3,'#10171B',null);
-  var seg0=0;gaps.concat([[28,28]]).forEach(function(g){if(g[0]>seg0){qY(seg0,g[0],11.0,0,3,'rgba(16,23,27,.9)',null);qY(seg0,g[0],11.0,16,28,'rgba(255,255,255,.12)',null)}seg0=g[1]});
-  for(var wx=0.7;wx<27;wx+=2.3){var gx=G.createLinearGradient(0,P(wx,0,46)[1],0,P(wx,0,14)[1]);gx.addColorStop(0,sky);gx.addColorStop(1,nt?'#1B2E4D':lighter(sky,.35));qY(wx,wx+1.7,0.02,14,48,gx,'rgba(230,245,252,.8)');var m1=P(wx+.85,0.02,48),m2=P(wx+.85,0.02,14);G.beginPath();G.moveTo(m1[0],m1[1]);G.lineTo(m2[0],m2[1]);G.strokeStyle='rgba(230,245,252,.6)';G.stroke()}
-  for(var wy=0.8;wy<19;wy+=2.4){if(wy>8.2&&wy<11.2)continue;var gy=G.createLinearGradient(0,P(0.02,wy,46)[1],0,P(0.02,wy,14)[1]);gy.addColorStop(0,sky);gy.addColorStop(1,nt?'#1B2E4D':lighter(sky,.35));qX(0.02,wy,wy+1.7,14,48,gy,'rgba(230,245,252,.8)')}
-  SOC_KEYS.forEach(function(k){var r=ROOMS[k],col=r.meet?'#FFB9A6':'#BFE3F2';if(r.side==='N')signY(r.n.toUpperCase(),r.x+.4,0.05,54,col,15);else signY(r.n.toUpperCase(),r.x+.4,11.05,40,col,13)});
-  qY(10.6,17.4,0.04,22,46,'#2B1B3A','rgba(255,122,92,.8)');
-  var days=Math.max(0,Math.ceil((Date.parse('2026-12-22T18:30:00Z')-Date.now())/86400000));
-  signY('LAUNCH IN '+days+' DAYS',11.0,0.05,30,'#FF7A5C',13);
-  qY(1,3.2,0.04,26,44,'#17212A','rgba(200,230,245,.4)');qY(3.8,6,0.04,26,44,'#17212A','rgba(200,230,245,.4)');
-  qX(0.04,12.4,15.6,20,44,'#1A2A22','rgba(95,211,160,.5)');
-  qX(28,9.4,10.6,0,38,'rgba(95,211,160,.18)','rgba(95,211,160,.9)');signX('LIFT',28,10.35,46,'#5FD3A0',11);
-  G=ctx}
-
 function drawPartyFx(t){
   var act=S.activeRoom==='party';
   var cen=P(14,5.2,46);
@@ -1169,7 +1309,7 @@ function renderHub(){
   function tile(l,v,cls){var d=el('div','tile');d.appendChild(el('span','tl2',l));d.appendChild(el('b',cls||'',v));tiles.appendChild(d)}
   if(dl!=null)tile('Days to launch',String(dl),dl<=7?'bad':'');tile('Phase',p.phase||'Not set');tile('Milestones',ms.length?done+' of '+ms.length+' done':'None listed');tile('Open risks',String(risks.length),risks.some(function(r){return r.severity==='high'})?'bad':'');
   h.appendChild(tiles);
-  if(ms.length){h.appendChild(el('div','dk-label','Milestones'));var tl=el('div','mstones');var nextSet=false;ms.forEach(function(m){var st=m.done?'done':(!nextSet?(nextSet=true,'next'):'later');var d=el('div','ms '+st);d.appendChild(el('i'));d.appendChild(el('b',null,m.date||''));d.appendChild(el('span',null,m.title||''));tl.appendChild(d)});h.appendChild(tl)}
+  if(ms.length){h.appendChild(el('div','dk-label','Milestones'));var tl=el('div','mstones');var nextSet=false;ms.forEach(function(m){var st=m.done?'done':(!nextSet?(nextSet=true,'next'):'later');var d=el('div','ms '+st);d.dataset.i=ms.indexOf(m);d.appendChild(el('i'));d.appendChild(el('b',null,m.date||''));d.appendChild(el('span',null,m.title||''));tl.appendChild(d)});h.appendChild(tl)}
   var cols=el('div','hubcols');var l=el('div','hubcol'),r=el('div','hubcol');
   l.appendChild(el('div','dk-label','Decisions'));var dd=(p.decisions||[]);if(dd.length){var ul=el('ul','plain');dd.forEach(function(x){ul.appendChild(el('li',null,x))});l.appendChild(ul)}else l.appendChild(el('p','note2','None recorded.'));
   l.appendChild(el('div','dk-label','Risks'));if(risks.length){var ur=el('ul','plain');risks.forEach(function(x){var li=el('li');li.appendChild(el('span','sev '+sevCls(x.severity),x.severity||'low'));li.appendChild(document.createTextNode(' '+x.text));ur.appendChild(li)});l.appendChild(ur)}else l.appendChild(el('p','note2','None recorded.'));
@@ -1182,7 +1322,8 @@ function renderHub(){
   if(S.canEdit){var ask=el('button','btn primary','Ask the team about this project');ask.type='button';ask.dataset.ask=p.id;row.appendChild(ask)}
   h.appendChild(row)}
 function onHubClick(e){
-  var b=e.target.closest('button');if(!b)return;
+  var msE=e.target.closest('.ms');if(msE&&S.canEdit&&msE.dataset.i!=null&&!e.target.closest('button')){toggleMilestone(+msE.dataset.i);return}
+  var b=e.target.closest('button');if(!b)return;if(b.dataset.edit){HUBEDIT=HUBSEL;renderHub();return}if(b.dataset.add){addProject();return}if(b.dataset.tosave){sendProjectToRepo();return}
   if(b.dataset.hubp){HUBSEL=b.dataset.hubp;renderHub()}
   else if(b.dataset.agent){S.selAgent=b.dataset.agent;AG.forEach(function(a){a.sel=a.id===S.selAgent});setLevel((A[S.selAgent].lvl||'work')==='social'?'social':'work');refreshUI()}
   else if(b.dataset.meet){S.followLive=false;var m=meetingById(b.dataset.meet);setLevel(m&&ROOMS[m.room]&&ROOMS[m.room].lvl==='social'&&S.socialOn?'social':'work');selectMeeting(b.dataset.meet);renderSelect()}
@@ -1222,6 +1363,7 @@ function smsg(text,cls){var m=$('#sxMsg');if(m){m.textContent=text||'';m.classNa
 function startGathering(kind){
   var K=KINDS[kind],why=socialBlocked(kind);if(why){smsg(why,'bad');return}
   if(R.running||S.gather){smsg('A meeting or gathering is already running.','bad');return}
+  collapseDeck('deck2');
   var ids=whoList();if(!ids.length)ids=ALLIDS.slice();
   if($('#sxTalk')&&$('#sxTalk').checked){C.who={};ids.forEach(function(i){C.who[i]=true});C.room=K.room;C.topic=K.topic;C.limit=45;C.mode='quick';R.socialKind=kind;syncDeck();startFromDeck();return}
   var M={id:'g'+Date.now().toString(36),title:K.n,room:K.room,status:'live',attendees:ids,startedAt:nowIso(),mode:'visual',project:'Studio'};
@@ -1243,12 +1385,12 @@ function buildDeck2(){
   d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.kind)startGathering(b.dataset.kind);else if(b.id==='sxEnd'){if(S.gather)endGathering();else if(R.running)endMeeting()}});
   $('#sxOn').addEventListener('change',function(e){S.socialOn=e.target.checked;if(!S.socialOn){if(S.gather)endGathering();if(S.level==='social')setLevel('work')}saveSettings();syncDeck2();updateTabs()});
   $('#sxNear').addEventListener('change',function(e){S.allowNear=e.target.checked;saveSettings();syncDeck2()});
-  syncDeck2()}
+  makeCollapsible(d,'Break and celebrate');syncDeck2()}
 function syncDeck2(){
   var d=$('#deck2');if(!d||!$('#sxOn'))return;
   $('#sxOn').checked=S.socialOn;$('#sxNear').checked=S.allowNear;$('#sxOn').disabled=!S.canEdit;$('#sxNear').disabled=!S.canEdit;
   var busy=!!(R.running||S.gather);document.querySelectorAll('#sxBtns [data-kind]').forEach(function(b){b.disabled=!S.canEdit||!S.socialOn||busy});
-  var lv=$('#sxLive');lv.hidden=!S.gather;if(S.gather)$('#sxLiveText').textContent=KINDS[S.gather.kind].n+' in progress'}
+  var lv=$('#sxLive');lv.hidden=!S.gather;if(S.gather)$('#sxLiveText').textContent=KINDS[S.gather.kind].n+' in progress';var _h2=$('#deck2 .dk-sum');if(_h2)_h2.textContent=S.gather?KINDS[S.gather.kind].n+' in progress':'Breaks, games, lunch, parties'}
 function applySettings(o){if(!o)return;S.socialOn=o.socialOn!==false;S.allowNear=!!o.allowNear;if(!S.socialOn&&S.level==='social')setLevel('work');syncDeck2();updateTabs()}
 function saveSettings(){try{localStorage.setItem('studio.settings',JSON.stringify({socialOn:S.socialOn,allowNear:S.allowNear}))}catch(e){}if(S.db&&S.canEdit)S.db.doc('settings/studio').set({socialOn:S.socialOn,allowNear:S.allowNear}).catch(function(){})}
 
@@ -1262,15 +1404,6 @@ function sfx(kind){
     else if(kind==='kick'){tone(180,0,.3,.1,'sawtooth')}
   }catch(e){}}
 
-/* ---- camera that can follow the speaker ---- */
-function updateCam(t){
-  var tx=CW/2,ty=CH/2,tz=1;
-  if(CAM.on){var sp=AG.filter(function(a){return (a.lvl||'work')===S.level&&!a.hidden&&a.say&&a.sayUntil>t*1000&&a.sx!=null})[0];
-    if(sp){tx=sp.sx;ty=sp.sy+30;tz=1.7}
-    else if(S.activeRoom&&ROOMS[S.activeRoom]&&(ROOMS[S.activeRoom].lvl||'work')===S.level){var r=ROOMS[S.activeRoom],pt=P(r.x+r.w/2,r.y+r.h/2,0);tx=pt[0];ty=pt[1]-20;tz=1.25}}
-  var k=.07;CAM.z+=(tz-CAM.z)*k;CAM.x+=(tx-CAM.x)*k;CAM.y+=(ty-CAM.y)*k;
-  var hw=CW/(2*CAM.z),hh=CH/(2*CAM.z);CAM.x=clamp(CAM.x,hw,CW-hw);CAM.y=clamp(CAM.y,hh,CH-hh)}
-
 /* ================= refresh safety ================= */
 var CK='studio.cache.v1',TAB=Math.random().toString(36).slice(2,8);
 function cacheGet(k){try{return JSON.parse(localStorage.getItem(CK+'.'+k)||'null')}catch(e){return null}}
@@ -1278,9 +1411,9 @@ function cacheSet(k,v){try{localStorage.setItem(CK+'.'+k,JSON.stringify(v))}catc
 function loadingState(text){var t=$('#tx');t.textContent='';var d=el('div','empty');d.appendChild(el('b',null,text||'Loading meetings…'));d.appendChild(el('span',null,'Your recorded meetings will appear here in a moment.'));t.appendChild(d)}
 function retryBox(text){var t=$('#tx');t.textContent='';var d=el('div','empty');d.appendChild(el('b',null,text));d.appendChild(el('span',null,'Your meetings are not lost. This view just could not reach the record.'));var b=el('button','btn','Try again');b.type='button';b.addEventListener('click',function(){S.loaded=false;loadingState();subscribeMeetings()});d.appendChild(b);t.appendChild(d)}
 function savedCopyBoot(){
-  var cm=cacheGet('meetings');
+  var cm=cacheGet('meetings');if((!cm||!cm.length)&&SEED&&SEED.meetings&&SEED.meetings.length){cm=SEED.meetings;setChip('Saved copy','', 'Showing the copy saved with this page'+(SEED.asOf?' (as of '+SEED.asOf+')':''))}
   if(cm&&cm.length){S.meetings=cm;renderSelect();var w=meetingById(S.draftSel)||cm[0];var keep=S.sel;S.sel=w.id;renderHeader();S.sel=keep;
-    var ce=cacheGet('ev.'+w.id);var t=$('#tx');t.textContent='';
+    var ce=cacheGet('ev.'+w.id)||(SEED&&SEED.events&&SEED.events[w.id])||null;var t=$('#tx');t.textContent='';
     if(ce&&ce.length){ce.forEach(function(e){addRow(e,false)});var n=el('div','empty');n.appendChild(el('span',null,'Showing a saved copy. Updating from the record…'));t.appendChild(n)}else loadingState('Loading '+w.title+'…')}
   else loadingState()}
 function onMeetings(snap){
@@ -1296,7 +1429,7 @@ function onMeetings(snap){
   if(cur.status!==S.lastStatus&&S.lastStatusId===cur.id){if(cur.status==='live'&&!S.activeRoom){seatAttendees(cur,false)}if(cur.status==='ended'&&S.activeRoom&&!S.gather){setTimeout(endScene,2500)}}
   S.lastStatus=cur.status;S.lastStatusId=cur.id;
   renderHeader();refreshUI();if(S.level==='hub')renderHub()}
-function setConn(text,cls){S.diag=text;var c=$('#conn');if(c){c.textContent=text;c.className='conn'+(cls?' '+cls:'')}}
+function setConn(text,cls){S.diag=text;var c=$('#conn');if(c){c.textContent=text;c.className='conn'+(cls?' '+cls:'')}setChip(cls==='ok'?'Record: live':cls==='bad'?'Record: not reached':'Record: connecting',cls==='ok'?'live':'',text)}
 var T0=Date.now();
 function secs(){return Math.round((Date.now()-T0)/1000)}
 function stopPoll(){if(S.poll){clearInterval(S.poll);S.poll=null}}
@@ -1344,6 +1477,85 @@ function checkInterrupted(m){
 setInterval(function(){if(S.sel){checkInterrupted(meetingById(S.sel));renderBanner()}},10000);
 window.addEventListener('beforeunload',function(e){if(R.running){e.preventDefault();e.returnValue='A meeting is running. Leaving now stops it.';return e.returnValue}});
 
+
+/* ================= owner gate, saved copy, collapsible panels, editing projects ================= */
+var SEED=null;try{var _se=document.getElementById('seed');if(_se)SEED=JSON.parse(_se.textContent)}catch(e){}
+function seedEvents(id,m){
+  var ev=(SEED&&SEED.events&&SEED.events[id])||cacheGet('ev.'+id)||[];
+  S.events=ev.slice().sort(function(a,b){return (a.seq||0)-(b.seq||0)});
+  var t=$('#tx');t.textContent='';
+  if(!S.events.length){var ne=el('div','empty');ne.appendChild(el('b',null,'No messages were recorded for this meeting'));t.appendChild(ne)}
+  else S.events.forEach(function(e){addRow(e,false)});
+  var n=el('div','empty');n.appendChild(el('span',null,'Showing the copy saved with this page'+(SEED&&SEED.asOf?' (as of '+SEED.asOf+')':'')+'. Live updates are not connected.'));t.appendChild(n);
+  renderHeader();refreshUI()}
+function lockStudio(){
+  if($('#lock'))return;
+  var d=el('div');d.id='lock';d.appendChild(el('b',null,'This studio is private'));d.appendChild(el('span',null,'Only Raj can open it. Sign in to claude.ai with the owner account.'));document.body.appendChild(d)}
+function makeCollapsible(d,title){
+  var h2=d.querySelector('h2');var head=el('button','dk-head');head.type='button';head.setAttribute('aria-expanded','false');
+  head.appendChild(el('span','dk-title',title));head.appendChild(el('span','dk-sum',''));head.appendChild(el('span','dk-chev','Open'));
+  if(h2)h2.replaceWith(head);else d.insertBefore(head,d.firstChild);
+  d.classList.add('collapsed');
+  head.addEventListener('click',function(){var c=d.classList.toggle('collapsed');head.setAttribute('aria-expanded',String(!c));head.querySelector('.dk-chev').textContent=c?'Open':'Close'})}
+function collapseDeck(id){var d=$('#'+id);if(d&&!d.classList.contains('collapsed')){d.classList.add('collapsed');var h=d.querySelector('.dk-head');if(h){h.setAttribute('aria-expanded','false');var c=h.querySelector('.dk-chev');if(c)c.textContent='Open'}}}
+function setChip(text,cls,full){var c=$('#connChip'),t=$('#connText');if(!c||!t)return;t.textContent=text;c.className='chip'+(cls?' '+cls:'');c.title=full||''}
+
+/* ---- Project Hub: Raj can change anything, any time ---- */
+var HUBEDIT=null;
+function lines(t){return String(t||'').split('\n').map(function(s){return s.trim()}).filter(Boolean)}
+function slug(n){return String(n||'project').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'project'}
+function fieldRow(label,node,hint){var w=el('label','field');w.appendChild(el('span','dk-label',label));w.appendChild(node);if(hint)w.appendChild(el('span','note2',hint));return w}
+function renderHubEdit(){
+  var h=$('#hub');h.textContent='';var p=PROJ.filter(function(x){return x.id===HUBEDIT})[0]||{id:HUBEDIT,name:'',status:'Unknown',milestones:[],risks:[],decisions:[],files:[],team:[]};
+  var isNew=!PROJ.some(function(x){return x.id===HUBEDIT});
+  h.appendChild(el('h2',null,isNew?'Add a project':'Edit '+p.name));
+  var f=el('div','hubform');
+  function inp(v,ph){var i=el('input');i.type='text';i.value=v==null?'':v;if(ph)i.placeholder=ph;return i}
+  function ta(v,rows){var t=el('textarea');t.rows=rows||4;t.value=v||'';return t}
+  var name=inp(p.name,'Project name'),tag=inp(p.tagline,'One line about it'),phase=inp(p.phase,'For example: Sprint 2'),launch=inp(p.launchDate,'YYYY-MM-DD, or leave empty');
+  var st=el('select');['Live','On track','At risk','Blocked','Unknown'].forEach(function(s2){var o=el('option',null,s2);o.value=s2;if(s2===p.status)o.selected=true;st.appendChild(o)});
+  var dec=ta((p.decisions||[]).join('\n'),4),rk=ta((p.risks||[]).map(function(r){return (r.severity||'med')+' | '+r.text}).join('\n'),4),ms=ta((p.milestones||[]).map(function(m){return (m.date||'')+' | '+(m.title||'')+(m.done?' | done':'')}).join('\n'),4),fl=ta((p.files||[]).map(function(x){return x.name+' | '+(x.path||'')}).join('\n'),3),nt=ta(p.notes||'',2);
+  f.appendChild(fieldRow('Name',name));f.appendChild(fieldRow('Tagline',tag));f.appendChild(fieldRow('Status',st));f.appendChild(fieldRow('Phase',phase));f.appendChild(fieldRow('Launch date',launch));
+  f.appendChild(fieldRow('Decisions',dec,'One per line'));f.appendChild(fieldRow('Risks',rk,'One per line: high | text   (high, med or low)'));f.appendChild(fieldRow('Milestones',ms,'One per line: 2026-12-11 | Title | done   (add "| done" when finished)'));f.appendChild(fieldRow('Files',fl,'One per line: name | path'));
+  var tm=el('div','chips2');var team={};(p.team||[]).forEach(function(i){team[i]=true});AG.forEach(function(a){var b=el('button','tg',a.n);b.type='button';b.setAttribute('aria-pressed',String(!!team[a.id]));b.addEventListener('click',function(){team[a.id]=!team[a.id];b.setAttribute('aria-pressed',String(!!team[a.id]))});tm.appendChild(b)});
+  f.appendChild(fieldRow('Who is on it',tm));f.appendChild(fieldRow('Notes',nt));h.appendChild(f);
+  var row=el('div','dk-go');var msgEl=el('span','note2','');row.appendChild(msgEl);var acts=el('div','row2');acts.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+  var save=el('button','btn primary','Save');save.type='button';var cancel=el('button','btn','Cancel');cancel.type='button';acts.appendChild(cancel);
+  if(!isNew){var del=el('button','btn danger','Delete project');del.type='button';var armed=false;del.addEventListener('click',function(){if(!armed){armed=true;del.textContent='Click again to delete';setTimeout(function(){armed=false;del.textContent='Delete project'},4000);return}S.db.doc('projects/'+p.id).delete().then(function(){HUBEDIT=null;HUBSEL=null;PROJ=PROJ.filter(function(x){return x.id!==p.id});cacheSet('projects',PROJ);renderHub();updateTabs()}).catch(function(){msgEl.textContent='Could not delete.'})});acts.appendChild(del)}
+  acts.appendChild(save);row.appendChild(acts);h.appendChild(row);
+  cancel.addEventListener('click',function(){HUBEDIT=null;renderHub()});
+  save.addEventListener('click',function(){
+    if(!name.value.trim()){msgEl.textContent='Give the project a name.';return}
+    var o={name:name.value.trim(),tagline:tag.value.trim(),status:st.value,phase:phase.value.trim(),launchDate:launch.value.trim()||null,order:p.order||(PROJ.length+1),
+      decisions:lines(dec.value),notes:nt.value.trim(),team:AG.filter(function(a){return team[a.id]}).map(function(a){return a.id}),
+      risks:lines(rk.value).map(function(l){var m=l.split('|');if(m.length>1&&/^(high|med|low)$/i.test(m[0].trim()))return{severity:m[0].trim().toLowerCase(),text:m.slice(1).join('|').trim()};return{severity:'med',text:l}}),
+      milestones:lines(ms.value).map(function(l){var m=l.split('|').map(function(x){return x.trim()});return{date:m[0]||'',title:m[1]||'',done:/^done$/i.test(m[2]||'')}}),
+      files:lines(fl.value).map(function(l){var m=l.split('|').map(function(x){return x.trim()});return{name:m[0]||'',path:m[1]||''}})};
+    var id=isNew?(slug(o.name)+'-'+Math.random().toString(36).slice(2,5)):p.id;
+    msgEl.textContent='Saving…';
+    S.db.doc('projects/'+id).set(o).then(function(){o.id=id;var i=PROJ.findIndex(function(x){return x.id===id});if(i>-1)PROJ[i]=o;else PROJ.push(o);PROJ.sort(function(a,b){return (a.order||99)-(b.order||99)});cacheSet('projects',PROJ);HUBSEL=id;HUBEDIT=null;renderHub();updateTabs()}).catch(function(e){msgEl.textContent='Could not save ('+(e&&e.code||'error')+').'})})}
+function toggleMilestone(i){
+  var p=PROJ.filter(function(x){return x.id===HUBSEL})[0];if(!p||!p.milestones||!p.milestones[i]||!S.db)return;
+  var ms=p.milestones.map(function(m,k){return k===i?Object.assign({},m,{done:!m.done}):m});
+  S.db.doc('projects/'+p.id).update({milestones:ms}).then(function(){p.milestones=ms;cacheSet('projects',PROJ);renderHub()}).catch(function(){})}
+function addProject(){HUBEDIT='new-'+Math.random().toString(36).slice(2,6);renderHub()}
+function sendProjectToRepo(){
+  var p=PROJ.filter(function(x){return x.id===HUBSEL})[0];if(!p||!S.room)return;
+  var data={kind:'save-project-to-repo',id:p.id,name:p.name,status:p.status,phase:p.phase,launchDate:p.launchDate||'',decisions:(p.decisions||[]).slice(0,10),risks:(p.risks||[]).slice(0,10),milestones:(p.milestones||[]).slice(0,12)};
+  S.room.canSendToClaudeSession().then(function(c){if(c==='available'||c==='available_if_opened'||c==='available_if_summoned')return S.room.sendToClaudeSession(data)}).catch(function(){})}
+var renderHubView=renderHub;
+renderHub=function(){
+  if(HUBEDIT){renderHubEdit();return}
+  renderHubView();
+  if(!S.canEdit)return;
+  var h=$('#hub'),head=h.querySelector('.hubhead');if(!head)return;
+  var b=el('div','chips2');
+  var e=el('button','btn','Edit this project');e.type='button';e.dataset.edit='1';b.appendChild(e);
+  var a=el('button','btn','Add a project');a.type='button';a.dataset.add='1';b.appendChild(a);
+  var s2=el('button','btn','Save to the repo (via Claude)');s2.type='button';s2.dataset.tosave='1';b.appendChild(s2);
+  head.appendChild(b);
+  var note=el('p','note2','Click a milestone to mark it done or not done.');h.insertBefore(note,h.querySelector('.hubcols'))};
+
 /* ================= boot ================= */
 function boot(hd){
   hd=hd||{};
@@ -1352,10 +1564,11 @@ function boot(hd){
   if(hd.C&&typeof hd.C==='object'){C.who=hd.C.who||C.who;C.room=hd.C.room||C.room;C.topic=hd.C.topic!=null?hd.C.topic:C.topic;C.limit=hd.C.limit||C.limit;C.mode=hd.C.mode||C.mode}
   if(hd.sel)S.draftSel=hd.sel;
   if(hd.agent&&A[hd.agent]){S.selAgent=hd.agent;A[hd.agent].sel=true}
-  buildItems();buildSocialItems();buildStatic();buildSocialStatic();
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){buildStatic();buildSocialStatic()});
-  setInterval(function(){buildStatic();buildSocialStatic()},600000);
-  renderSelect();refreshUI();renderHeader();buildTabs();buildDeck();buildDeck2();savedCopyBoot();
+  setYaw(0);buildItems();buildSocialItems();buildExtras();prepItems(items);prepItems(items2);initLayers();initOrbit();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(invalidateLayers);
+  setInterval(invalidateLayers,600000);
+  renderSelect();refreshUI();renderHeader();if(SEED&&SEED.projects&&SEED.projects.length&&!PROJ.length)PROJ=SEED.projects;
+  buildTabs();buildDeck();buildDeck2();savedCopyBoot();
   setLevel(hd.level==='hub'?'hub':'work');
   $('#sndBtn').addEventListener('click',function(e){SFX.on=!SFX.on;e.target.textContent='Sound: '+(SFX.on?'on':'off');e.target.setAttribute('aria-pressed',String(SFX.on));if(SFX.on)sfx('chime')});
   $('#camBtn').addEventListener('click',function(e){CAM.on=!CAM.on;e.target.textContent='Follow speaker: '+(CAM.on?'on':'off');e.target.setAttribute('aria-pressed',String(CAM.on))});
