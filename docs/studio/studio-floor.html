@@ -123,6 +123,10 @@ canvas{display:block;width:100%;height:auto;cursor:default}
 .card .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .card .acts button{border:1px solid var(--line);background:var(--panel-2);padding:4px 10px;color:var(--text);font:500 12px var(--font-body);cursor:pointer;border-radius:2px}
 .card .acts button:hover{border-color:var(--screen)}
+.calling{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(10,17,22,.94);border:1px solid var(--say);padding:6px 14px;font:500 12px var(--font-mono);letter-spacing:.04em;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.calling[hidden]{display:none}
+.banner{border:1px solid var(--warn);background:rgba(242,184,75,.08);padding:10px 12px;display:grid;gap:8px;font-size:13.5px}
+.banner .row2{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:1060px){.grid{grid-template-columns:1fr}.side{max-height:none}.tx{max-height:520px}}
 @media (max-width:520px){.card{position:static;width:auto;margin:10px}}
 @media (prefers-reduced-motion:reduce){.chip.live i,.row.new{animation:none}}
@@ -142,6 +146,7 @@ canvas{display:block;width:100%;height:auto;cursor:default}
       <div class="scroll"><div class="inner">
         <canvas id="c" width="1640" height="900" aria-label="Isometric view of the studio: nine rooms, a hallway and eleven people at work"></canvas>
       </div></div>
+      <div class="calling" id="calling" hidden></div>
       <div class="card" id="card" hidden></div>
     </div>
     <section class="deck" id="deck" aria-label="Call a meeting"></section>
@@ -152,6 +157,7 @@ canvas{display:block;width:100%;height:auto;cursor:default}
         <select id="mSel" aria-label="Choose a meeting"></select>
         <div id="mTitle"></div>
         <div class="meta" id="mAtt"></div>
+        <div id="mBanner"></div>
       </header>
       <div class="ctl">
         <button class="btn" id="replay" disabled>Replay</button>
@@ -216,7 +222,7 @@ var AG=[
  {id:'blake',n:'Blake',r:'Blog Manager',room:'content',desk:[21.1,12.2,1.8,1],chair:[22,14.2],c:'#6FB5DA',hair:'#8A6A3A',skin:'#DDA97F'}
 ];
 var A={};AG.forEach(function(a,i){
-  a.x=a.chair[0];a.y=a.chair[1];a.cur=a.room;a.path=[];a.moving=false;a.seated=true;a.stand=false;
+  a.fy=-1;a.x=a.chair[0];a.y=a.chair[1];a.cur=a.room;a.path=[];a.moving=false;a.seated=true;a.stand=false;
   a.state='desk';a.ph=i*1.7;a.delay=0;a.alpha=1;a.hidden=false;a.badge='';a.say=null;a.sayUntil=0;a.lastSaid='';a.seatVia=[];a.kickFx=0;a.after=null;
   A[a.id]=a});
 
@@ -292,12 +298,22 @@ function buildStatic(){
   /* door mats */
   ROOM_KEYS.forEach(function(k){var r=ROOMS[k];var yy=r.side==='N'?9:11;var s=r.side==='N'?-.35:0;
     poly([P(r.door-.5,yy+s),P(r.door+.5,yy+s),P(r.door+.5,yy+s+.35),P(r.door-.5,yy+s+.35)],'rgba(255,255,255,.12)')});
+  /* soft light from the windows, pools of light under the ceiling lamps */
+  for(var sw=0.7;sw<27;sw+=2.3){var q0=P(sw,0,0),q1=P(sw+2.6,3.8,0);var gs=G.createLinearGradient(q0[0],q0[1],q1[0],q1[1]);gs.addColorStop(0,nt?'rgba(120,160,255,.08)':'rgba(255,240,200,.17)');gs.addColorStop(1,'rgba(255,255,255,0)');poly([P(sw,0,0),P(sw+1.7,0,0),P(sw+4.3,3.8,0),P(sw+2.6,3.8,0)],gs)}
+  ROOM_KEYS.forEach(function(k){var r=ROOMS[k],c0=P(r.x+r.w/2,r.y+r.h/2,0),rad=r.w*TW*.34;G.save();G.translate(c0[0],c0[1]);G.scale(1,.55);var lg=G.createRadialGradient(0,0,0,0,0,rad);lg.addColorStop(0,nt?'rgba(255,214,150,.20)':'rgba(255,214,150,.10)');lg.addColorStop(1,'rgba(255,214,150,0)');G.fillStyle=lg;G.fillRect(-rad,-rad,rad*2,rad*2);G.restore()});
+  /* contact shadows under furniture (light comes from the windows, so shadows fall south east) */
+  SHADOWS.forEach(function(q){for(var i=1;i<=4;i++){var o=q[4]/34*(i/4);poly([P(q[0]+o,q[1]+o),P(q[0]+q[2]+o,q[1]+o),P(q[0]+q[2]+o,q[1]+q[3]+o),P(q[0]+o,q[1]+q[3]+o)],'rgba(0,0,0,.075)')}});
+  /* soft dark edge where floors meet the walls */
+  for(var ao=0;ao<3;ao++){var w2=.16+ao*.16;ROOM_KEYS.forEach(function(k){var r=ROOMS[k];poly([P(r.x,r.y),P(r.x+r.w,r.y),P(r.x+r.w,r.y+w2),P(r.x,r.y+w2)],'rgba(0,0,0,.07)');poly([P(r.x,r.y),P(r.x+w2,r.y),P(r.x+w2,r.y+r.h),P(r.x,r.y+r.h)],'rgba(0,0,0,.07)')})}
   /* back walls */
   wallY(0,28,0,60,[]);wallX(0,0,20,60);
   [6,14,22].forEach(function(x){wallX(x,0,9,50)});
   [6,12,18,23].forEach(function(x){wallX(x,11,20,50)});
   var gaps=[];['design','eng','qa','content','war'].forEach(function(k){var d=ROOMS[k].door;gaps.push([d-.5,d+.5])});
   wallY(0,28,11,44,gaps);
+  /* baseboards and frosted bands on the glass walls */
+  qY(0,28,0.02,0,3,'#10171B',null);qX(0.02,0,20,0,3,'#10171B',null);
+  var seg0=0;gaps.concat([[28,28]]).forEach(function(g){if(g[0]>seg0){qY(seg0,g[0],11.0,0,3,'rgba(16,23,27,.9)',null);qY(seg0,g[0],11.0,16,28,'rgba(255,255,255,.12)',null)}seg0=g[1]});
   /* windows on the outer north wall */
   for(var wx=0.7;wx<27;wx+=2.3){var gx=G.createLinearGradient(0,P(wx,0,46)[1],0,P(wx,0,14)[1]);gx.addColorStop(0,sky);gx.addColorStop(1,nt?'#1B2E4D':lighter(sky,.35));
     qY(wx,wx+1.7,0.02,14,48,gx,'rgba(230,245,252,.8)');
@@ -334,8 +350,28 @@ function buildStatic(){
   G=ctx}
 
 /* ================= dynamic furniture ================= */
-var items=[];
+var items=[],SHADOWS=[];
 var WOOD=pal('#8A6648'),SEAT=pal('#2D3C48'),DARK=pal('#1A242B'),PLANT=pal('#2E6B4B'),POT=pal('#7A5238'),SOFA=pal('#3E5B72'),TABLE=pal('#8A6D50'),GLASSB=pal('#4A6B7A');
+function addDesk2(d,id,seed){items.push({k:d[0]+d[2]+d[1]+d[3]-1,f:function(t){
+  var x=d[0],y=d[1],w=d[2],dp=d[3];
+  [[x+.05,y+.05],[x+w-.17,y+.05],[x+.05,y+dp-.17],[x+w-.17,y+dp-.17]].forEach(function(l){box(l[0],l[1],.12,.12,12,0,pal('#2A343B'))});
+  box(x+.14,y+dp-.12,w-.5,.06,9,3,pal('#5E4733'));
+  box(x+w-.62,y+.1,.5,dp-.2,12,0,pal('#2F3E48'));
+  box(x+w-.62,y+dp-.12,.5,.02,1.4,8,pal('#9AA8AE'));box(x+w-.62,y+dp-.12,.5,.02,1.4,3,pal('#9AA8AE'));
+  box(x,y,w,dp,3,12,pal('#A07C57'));
+  var mw=Math.min(.9,w-.8),mx=x+.2+(w-.8-mw)/2+.1;
+  box(mx+mw/2-.2,y+.15,.4,.2,1,15,DARK);box(mx+mw/2-.04,y+.2,.08,.06,5,16,DARK);
+  box(mx,y+.18,mw,.06,17,20,pal('#12191E'));
+  var sx0=mx+.04,sx1=mx+mw-.04,sy=y+.245;
+  var g1=G.createLinearGradient(0,P(sx0,sy,36)[1],0,P(sx0,sy,22)[1]);g1.addColorStop(0,'#16405E');g1.addColorStop(1,'#0B2236');
+  qY(sx0,sx1,sy,22,36,g1,null);
+  qY(sx0+.05,sx0+.05+(sx1-sx0)*.5,sy,26,34,'rgba(127,208,255,.16)',null);
+  for(var i=0;i<4;i++){var off=(Math.sin(t*1.4+i*1.3+x)*.5+.5)*.35;var z=24+i*2.4;var a1=P(sx0+.08,sy,z),b1=P(sx0+.08+.15+off,sy,z);G.beginPath();G.moveTo(a1[0],a1[1]);G.lineTo(b1[0],b1[1]);G.strokeStyle=i%2?'rgba(127,208,255,.85)':'rgba(255,180,84,.75)';G.lineWidth=1.3;G.stroke()}
+  var cur=P(sx1-.1,sy,25);if(Math.floor(t*2)%2===0){G.fillStyle='#E4EDF0';G.fillRect(cur[0],cur[1],1.6,3)}
+  box(x+.3,y+dp-.42,mw*.8,.26,1.4,15,pal('#1E2A32'));box(x+.3+mw*.8+.08,y+dp-.38,.1,.16,1.4,15,pal('#1E2A32'));
+  qY(x+.15,x+.4,y+dp-.55,15,15,'#EDEBE4',null);poly([P(x+.15,y+dp-.6,15.2),P(x+.5,y+dp-.6,15.2),P(x+.5,y+dp-.36,15.2),P(x+.15,y+dp-.36,15.2)],'#E9E6DD','rgba(0,0,0,.2)',.6);
+  box(x+.62,y+dp-.3,.13,.13,4,15,pal('#E4EDF0'));var mp=P(x+.68,y+dp-.24,19);for(var s2=0;s2<2;s2++){var so=((t*.8+s2*.5)%1);G.strokeStyle='rgba(255,255,255,'+(.22*(1-so))+')';G.lineWidth=1.6;G.beginPath();G.moveTo(mp[0]+Math.sin(so*6+s2)*2,mp[1]-so*10);G.quadraticCurveTo(mp[0]+3,mp[1]-so*10-4,mp[0]-1,mp[1]-so*10-8);G.stroke()}
+  box(x+.14,y+.2,.18,.18,3,15,DARK);var lp=P(x+.23,y+.29,26);var lb=P(x+.23,y+.29,18);G.beginPath();G.moveTo(lb[0],lb[1]);G.lineTo(lp[0]+3,lp[1]-4);G.lineTo(lp[0]+8,lp[1]);G.strokeStyle='#8CA2AB';G.lineWidth=2;G.stroke();ellipse(lp[0]+8,lp[1]+1,4.6,2.4,'#FFD48A')}})}
 function addDesk(d,id){items.push({k:d[0]+d[2]+d[1]+d[3]-1,f:function(t){
   box(d[0],d[1],d[2],d[3],14,0,WOOD);
   box(d[0]+d[2]*.5-.45,d[1]+.2,.9,.12,15,14,DARK);
@@ -346,6 +382,16 @@ function addDesk(d,id){items.push({k:d[0]+d[2]+d[1]+d[3]-1,f:function(t){
   var kb=d[1]+d[3]-.42;box(d[0]+d[2]*.5-.35,kb,.7,.28,1.5,14,pal('#222F37'));
   box(d[0]+d[2]-.4,d[1]+.25,.18,.18,3,14,DARK);var lp=P(d[0]+d[2]-.31,d[1]+.34,24);G.beginPath();G.moveTo(P(d[0]+d[2]-.31,d[1]+.34,17)[0],P(d[0]+d[2]-.31,d[1]+.34,17)[1]);G.lineTo(lp[0],lp[1]);G.strokeStyle='#8CA2AB';G.lineWidth=2;G.stroke();ellipse(lp[0],lp[1],4,2.4,'#FFD48A');
   box(d[0]+.2,d[1]+d[3]-.5,.2,.2,4,14,pal('#E4EDF0'))}})}
+function addChair2(c,face){
+  var seatKey=c[0]+c[1]-.15;
+  items.push({k:seatKey,f:function(){var p=P(c[0],c[1],0);
+    G.strokeStyle='#0E161B';G.lineWidth=2.4;G.lineCap='round';
+    for(var i=0;i<5;i++){var an=i*1.2566+.3;G.beginPath();G.moveTo(p[0],p[1]-3);G.lineTo(p[0]+Math.cos(an)*11,p[1]-1+Math.sin(an)*5.5);G.stroke();G.fillStyle='#0E161B';G.beginPath();G.arc(p[0]+Math.cos(an)*11,p[1]-1+Math.sin(an)*5.5,1.6,0,6.3);G.fill()}
+    G.lineCap='butt';G.lineWidth=3;G.beginPath();G.moveTo(p[0],p[1]-3);G.lineTo(p[0],p[1]-9);G.stroke();
+    ellipse(p[0],p[1]-10,13,6.6,'#1F2B34');ellipse(p[0],p[1]-11.6,12.2,5.9,'#33485A');ellipse(p[0]-2,p[1]-12.4,7,3,'rgba(255,255,255,.07)')}});
+  if(face==='N'||face==='S'){
+    items.push({k:face==='N'?c[0]+c[1]+.14:c[0]+c[1]-.4,f:function(){
+      var by=face==='N'?c[1]+.2:c[1]-.3;box(c[0]-.34,by,.68,.1,17,10,pal('#2B3B48'));box(c[0]-.3,by+(face==='N'?.0:.0),.6,.1,3,26,pal('#33485A'))}})}}
 function addChair(c){items.push({k:c[0]+c[1]-.15,f:function(){var p=P(c[0],c[1],0);G.beginPath();G.moveTo(p[0],p[1]-2);G.lineTo(p[0],p[1]-9);G.strokeStyle='#0E161B';G.lineWidth=3;G.stroke();ellipse(p[0],p[1]-11,13,6.5,'#2D3C48');ellipse(p[0],p[1]-12.5,12,5.6,'#3C5062')}})}
 function addPlant(x,y,s){s=s||1;items.push({k:x+y,f:function(t){box(x,y,.5,.5,10*s,0,POT);var p=P(x+.25,y+.25,10*s);for(var i=0;i<7;i++){var an=i*0.9+Math.sin(t*.8+i)*.06;var lx=p[0]+Math.cos(an)*14*s,ly=p[1]-Math.abs(Math.sin(an*1.3))*22*s-6;G.beginPath();G.moveTo(p[0],p[1]);G.quadraticCurveTo(p[0]+Math.cos(an)*6*s,p[1]-14*s,lx,ly);G.strokeStyle=i%2?'#2E7D55':'#3E9A68';G.lineWidth=5*s;G.lineCap='round';G.stroke()}G.lineCap='butt'}})}
 function addTable(def){items.push({k:(def.t==='c'?def.cx+def.cy:def.x+def.w+def.y+def.d)-.1,f:function(){
@@ -357,12 +403,18 @@ function addCooler(x,y){items.push({k:x+y+.4,f:function(){box(x,y,.5,.5,24,0,pal
 function addScreenStand(){}
 
 function buildItems(){
-  items=[];
-  AG.forEach(function(a){addDesk(a.desk,a.id);addChair(a.chair)});
+  items=[];SHADOWS=[];
+  AG.forEach(function(a){var d=a.desk;SHADOWS.push([d[0],d[1],d[2],d[3],15])});
+  [MEETS.board.table,MEETS.review.table,MEETS.war.table].forEach(function(t){SHADOWS.push([t.x,t.y,t.w,t.d,15])});SHADOWS.push([17.1,3.6,3.8,2.0,15]);SHADOWS.push([1.4,9.2,2.6,.8,10],[19,9.2,2.6,.8,10],[23.4,9.15,2.6,.7,16],[27.1,11.9,.8,.8,50],[18.1,17.9,.9,.6,22]);
+  AG.forEach(function(a){addDesk2(a.desk,a.id);addChair2(a.chair,'N')});
   [[5.3,.5,1.2],[13.2,.5,1.2],[21.2,.5,1.2],[27.1,.5,1.2],[.4,9.3,1],[27.3,9.4,1],[11.4,19.2,1.2],[17.4,19.2,1.2],[.4,19.2,1.2],[22.3,19.2,1.1],[27.1,19.2,1.1],[5.4,11.5,1],[11.4,11.5,1],[17.4,11.5,1]].forEach(function(p){addPlant(p[0],p[1],p[2])});
   addTable(MEETS.board.table);addTable(MEETS.stand.table);addTable(MEETS.review.table);addTable(MEETS.war.table);
-  MEETS.board.seats.concat(MEETS.review.seats,MEETS.war.seats).forEach(function(s){addChair(s.p)});
-  addSofa(1.4,9.2,2.6);addSofa(19,9.2,2.6);addCooler(11.4,9.5);addCooler(15.8,9.5);
+  ['board','review','war'].forEach(function(k){var tb=MEETS[k].table,cy=tb.y+tb.d/2;MEETS[k].seats.forEach(function(s){var dy=s.p[1]-cy;addChair2(s.p,Math.abs(dy)<.9?'E':dy<0?'S':'N')})});
+  items.push({k:18.4+17.9,f:function(t){box(18.1,17.9,.9,.6,22,0,pal('#2B3944'));box(18.15,18.0,.8,.5,3,22,pal('#C9A06B'));box(18.25,18.05,.3,.3,6,25,pal('#C9D6DB'));var ep=P(18.4,18.2,34);G.fillStyle='rgba(255,180,84,.9)';G.fillRect(ep[0],ep[1],2,2)}});
+  items.push({k:27.4+14,f:function(t){box(27.1,11.9,.8,.8,50,0,pal('#1B252C'));for(var u=0;u<9;u++){box(27.12,12.7,.76,.02,4,4+u*5,pal('#2C3A44'));var lp2=P(27.15+.62,12.72,6+u*5);G.fillStyle=((Math.floor(t*(2+u%3)+u)%3)?'#5FD3A0':'#FFB454');G.fillRect(lp2[0],lp2[1],2,2);G.fillRect(lp2[0]-6,lp2[1],2,2)}}});
+  items.push({k:0.2,f:function(t){var n=istDate(),cx=11.4,p=P(cx,0.07,40),r=13;G.save();G.translate(p[0],p[1]);G.transform(1,.5,0,1,0,0);G.beginPath();G.arc(0,0,r,0,6.3);G.fillStyle='#E9EEF0';G.fill();G.lineWidth=2;G.strokeStyle='#1B252C';G.stroke();
+    var mm=n.getMinutes()+n.getSeconds()/60,hh=(n.getHours()%12)+mm/60;G.lineCap='round';G.strokeStyle='#1B252C';G.lineWidth=2.4;G.beginPath();G.moveTo(0,0);G.lineTo(Math.sin(hh/12*6.283)*r*.5,-Math.cos(hh/12*6.283)*r*.5);G.stroke();G.lineWidth=1.6;G.beginPath();G.moveTo(0,0);G.lineTo(Math.sin(mm/60*6.283)*r*.8,-Math.cos(mm/60*6.283)*r*.8);G.stroke();G.restore()}});
+  addSofa(1.4,9.2,2.6);addSofa(19,9.2,2.6);addCooler(11.4,9.5);addCooler(15.8,9.5);items.push({k:25+9.8,f:function(t){box(23.4,9.15,2.6,.7,16,0,pal('#2B3944'));box(23.4,9.15,2.6,.7,2,16,pal('#C9A06B'));box(24.0,9.3,.4,.4,9,18,pal('#C9D6DB'));var sp=P(24.2,9.5,29);G.strokeStyle='rgba(255,255,255,.3)';G.lineWidth=1.4;G.beginPath();G.moveTo(sp[0],sp[1]);G.quadraticCurveTo(sp[0]+3,sp[1]-6-Math.sin(t*2)*2,sp[0]-1,sp[1]-12);G.stroke()}});
   /* coffee station in content room, bookshelf in office */
   items.push({k:22.4+17.6,f:function(){box(22.2,17.2,.7,.5,20,0,DARK);box(22.2,17.2,.7,.5,2,20,pal('#FFB454'))}});
   items.push({k:5.6+3,f:function(){for(var i=0;i<4;i++)box(5.2,1.2+i*.62,.5,.55,34,0,pal(['#4A5F7A','#7A5A4A','#4A7A63','#6A4A7A'][i]))}})
@@ -390,11 +442,14 @@ function drawAgent(a,t,hov){
   G.moveTo(p[0]-8,top+7);G.lineTo(p[0]-11+tw,hipY-4+(seated?-2:3)-gest);G.moveTo(p[0]+8,top+7);G.lineTo(p[0]+11-tw,hipY-4+(seated?-2:3)+gest);G.stroke();G.lineCap='butt';
   /* head */
   var hy=top-8-bob*.3;
+  var back=a.fy<0,longHair=(a.id==='priya'||a.id==='diana'||a.id==='sofia'||a.id==='tess');
   ellipse(p[0],hy,8.4,8.8,a.skin);
-  G.fillStyle=a.hair;G.beginPath();G.ellipse(p[0],hy-3,8.8,6.6,0,Math.PI,0);G.fill();
-  if(a.id==='priya'||a.id==='diana'||a.id==='sofia'||a.id==='tess'){G.beginPath();G.ellipse(p[0]-7,hy+2,2.6,7,0,0,Math.PI*2);G.fill()}
-  G.fillStyle='#16110D';G.fillRect(p[0]-4,hy-.5,1.8,1.8);G.fillRect(p[0]+2.4,hy-.5,1.8,1.8);
-  if(speaking){G.fillStyle='#7A2E22';var mo=1+Math.abs(Math.sin(t*11))*2.2;G.fillRect(p[0]-1.5,hy+3.2,3,mo)}
+  G.fillStyle=a.hair;
+  if(back){G.beginPath();G.ellipse(p[0],hy-.6,8.9,9.2,0,0,Math.PI*2);G.fill();if(longHair){G.beginPath();G.ellipse(p[0],hy+6,7.6,7,0,0,Math.PI*2);G.fill()}
+    G.fillStyle='rgba(255,255,255,.07)';G.beginPath();G.ellipse(p[0]-2.5,hy-4,3.2,2,0,0,Math.PI*2);G.fill()}
+  else{G.beginPath();G.ellipse(p[0],hy-3,8.8,6.6,0,Math.PI,0);G.fill();if(longHair){G.beginPath();G.ellipse(p[0]-7,hy+2,2.6,7,0,0,Math.PI*2);G.fill();G.beginPath();G.ellipse(p[0]+7,hy+2,2.6,7,0,0,Math.PI*2);G.fill()}
+    G.fillStyle='#16110D';G.fillRect(p[0]-4,hy-.5,1.8,1.8);G.fillRect(p[0]+2.4,hy-.5,1.8,1.8);
+    if(speaking){G.fillStyle='#7A2E22';var mo=1+Math.abs(Math.sin(t*11))*2.2;G.fillRect(p[0]-1.5,hy+3.2,3,mo)}}
   /* name tag */
   var ty=hy-18;G.font='500 11px "DM Mono",monospace';var tw2=G.measureText(a.n).width+14;
   G.fillStyle=hov?'rgba(127,208,255,.95)':'rgba(8,14,18,.82)';G.beginPath();G.roundRect?G.roundRect(p[0]-tw2/2,ty-10,tw2,15,7):G.rect(p[0]-tw2/2,ty-10,tw2,15);G.fill();
@@ -453,7 +508,8 @@ function routeAgent(a,destKey,seat,delay,sit,stand){
     path=path.concat(a.cur===destKey&&!ROOMS[destKey].meet&&ROOMS[destKey].side==='N'?[seat]:enterPath(destKey,seat))}
   a.path=path;a.delay=(delay||0)/1000;a.seated=false;a.stand=!!stand;a.destKey=destKey;a.destSit=sit;
   a.seatVia=(ROOMS[destKey]&&ROOMS[destKey].meet&&seat&&seat.via)?seat.via:[];a.seatAng=(ROOMS[destKey]&&ROOMS[destKey].meet&&seat&&seat.ring)?seat.ang:null;a.pendingCur=destKey;a.moving=false}
-function snapTo(a,destKey,pos,sit,stand,via,ang){a.seatAng=ang==null?null:ang;a.x=pos[0];a.y=pos[1];a.cur=destKey;a.path=[];a.moving=false;a.seated=!!sit;a.stand=!!stand;a.seatVia=via||[]}
+function faceFor(key,pos){var m=MEETS[key];if(m&&m.table){var t=m.table,cy=t.t==='c'?t.cy:t.y+t.d/2;return cy>pos[1]?1:-1}return ROOMS[key]?-1:1}
+function snapTo(a,destKey,pos,sit,stand,via,ang){a.seatAng=ang==null?null:ang;a.x=pos[0];a.y=pos[1];a.cur=destKey;a.fy=faceFor(destKey,pos);a.path=[];a.moving=false;a.seated=!!sit;a.stand=!!stand;a.seatVia=via||[]}
 function stepAgent(a,dt){
   if(a.hidden){return}
   if(a.delay>0){a.delay-=dt;return}
@@ -462,12 +518,12 @@ function stepAgent(a,dt){
   if(!a.path.length){a.moving=false;return}
   a.moving=true;var tgt=a.path[0],dx=tgt[0]-a.x,dy=tgt[1]-a.y,d=Math.hypot(dx,dy),step=3.4*dt;
   if(d<=step){a.x=tgt[0];a.y=tgt[1];a.path.shift();
-    if(!a.path.length){a.moving=false;a.cur=a.pendingCur||a.cur;a.seated=!!a.destSit;if(a.onArrive){var f=a.onArrive;a.onArrive=null;f()}}}
-  else{a.x+=dx/d*step;a.y+=dy/d*step;if(a.cur!=='hall'&&Math.abs(a.y-10)<.9)a.cur='hall'}
+    if(!a.path.length){a.moving=false;a.cur=a.pendingCur||a.cur;a.seated=!!a.destSit;a.fy=faceFor(a.cur,[a.x,a.y]);if(a.onArrive){var f=a.onArrive;a.onArrive=null;f()}}}
+  else{a.x+=dx/d*step;a.y+=dy/d*step;if(Math.abs(dy)>.05)a.fy=dy>0?1:-1;if(a.cur!=='hall'&&Math.abs(a.y-10)<.9)a.cur='hall'}
   if(a.fading){a.alpha=Math.max(0,a.alpha-dt*.8);if(a.alpha<=0){a.hidden=true;a.fading=false}}}
 
 /* ================= meetings: state, events, playback ================= */
-var S={canEdit:false,sample:null,room:null,ownerSay:null,meetings:[],sel:null,events:[],evUnsub:null,evFirst:true,queue:[],playing:false,replayTimer:null,db:null,followLive:true,selAgent:null,dls:null,activeRoom:null};
+var S={seenIds:{},interrupted:null,draftSel:null,canEdit:false,sample:null,room:null,ownerSay:null,meetings:[],sel:null,events:[],evUnsub:null,evFirst:true,queue:[],playing:false,replayTimer:null,db:null,followLive:true,selAgent:null,dls:null,activeRoom:null};
 function meetingById(id){return S.meetings.filter(function(m){return m.id===id})[0]||null}
 
 function sendHome(a,instant){
@@ -530,7 +586,7 @@ function selectMeeting(id,opts){
   var m=meetingById(id);if(!m)return;
   if(S.evUnsub){S.evUnsub();S.evUnsub=null}
   clearTimeout(S.replayTimer);S.queue=[];S.playing=false;
-  S.sel=id;S.events=[];S.evFirst=true;$('#tx').textContent='';
+  S.sel=id;S.events=[];S.seenIds={};S.interrupted=null;S.evFirst=true;$('#tx').textContent='';
   resetScene(true);AG.forEach(function(a){a.badge=''});
   var fresh=m.status==='live'&&(Date.now()-Date.parse(m.startedAt))<25000;
   if(m.status==='live')seatAttendees(m,!fresh);
@@ -539,15 +595,15 @@ function selectMeeting(id,opts){
   var seen={};
   S.evUnsub=S.db.collection('meetings/'+id+'/events').orderBy('seq').onSnapshot(function(snap){
     var first=S.evFirst;S.evFirst=false;
-    if(first){S.events=snap.docs.map(function(d){return d.data()});
+    if(first){S.events=snap.docs.map(function(d){S.seenIds[d.id]=1;return d.data()});
       $('#tx').textContent='';
       S.events.forEach(function(ev){addRow(ev,false);if(ev.type==='kick'){var k=A[ev.agent];if(k&&m.status==='live'){kickAgent(ev.agent,true)}if(k)k.badge='removed'}if(ev.type==='say'){var ag=A[ev.agent];if(ag)ag.lastSaid=ev.text}});
       var lastSay=null;S.events.forEach(function(ev){if(ev.type==='say')lastSay=ev});
       var cur=meetingById(id);
       if(lastSay&&cur&&cur.status==='live'){var la=A[lastSay.agent];if(la){la.say=lastSay.text;la.sayUntil=performance.now()+6000}}
       if(!S.events.length&&cur&&cur.status==='live')$('#tx').appendChild(el('div','empty',null)).appendChild(el('span',null,'Waiting for the first message.'));
-      refreshUI();return}
-    snap.docChanges().forEach(function(ch){if(ch.type==='added'){var ev=ch.doc.data();S.events.push(ev);S.queue.push(ev)}});
+      checkInterrupted(cur||m);renderBanner();refreshUI();return}
+    snap.docChanges().forEach(function(ch){if(ch.type==='added'&&!S.seenIds[ch.doc.id]){S.seenIds[ch.doc.id]=1;var ev=ch.doc.data();S.events.push(ev);S.queue.push(ev)}});
     pump()},function(e){var t=$('#tx');t.textContent='';t.appendChild(el('div','empty')).appendChild(el('span',null,'The transcript could not be loaded ('+(e&&e.code||'error')+').'))})}
 
 function replay(){
@@ -615,6 +671,8 @@ function frame(ts){
     AG.forEach(function(a){stepAgent(a,dt)});
     G=ctx;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,CW,CH);
     ctx.drawImage(layer,0,0,CW,CH);
+    if(S.activeRoom&&ROOMS[S.activeRoom]){var rr=ROOMS[S.activeRoom],pu=.5+.5*Math.sin(t*3);poly([P(rr.x,rr.y),P(rr.x+rr.w,rr.y),P(rr.x+rr.w,rr.y+rr.h),P(rr.x,rr.y+rr.h)],'rgba(255,122,92,'+(.05+.05*pu)+')','rgba(255,122,92,'+(.55+.4*pu)+')',3)}
+    if(((t*60)|0)%12===0)updateBanner();
     var list=items.map(function(i){return{k:i.k,f:i.f}});
     AG.forEach(function(a){list.push({k:a.x+a.y,f:function(tt){drawAgent(a,tt,hoverId===a.id)}})});
     list.sort(function(x,y){return x.k-y.k});
@@ -650,12 +708,13 @@ $('#dl').addEventListener('click',function(){
 /* ================= data ================= */
 function onMeetings(snap){
   S.meetings=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
+  if(R.running&&R.meeting&&!S.meetings.some(function(x){return x.id===R.mid}))S.meetings.push(R.meeting);
   S.meetings.sort(function(a,b){return String(b.startedAt).localeCompare(String(a.startedAt))});
   renderSelect();
   if(!S.meetings.length){emptyState();renderHeader();refreshUI();return}
   var live=S.meetings.filter(function(m){return m.status==='live'})[0];
   var cur=meetingById(S.sel);
-  if(!cur||(live&&live.id!==S.sel&&S.followLive)){selectMeeting((live||S.meetings[0]).id);renderSelect();return}
+  if(!cur||(live&&live.id!==S.sel&&S.followLive&&!R.running)){selectMeeting((live||meetingById(S.draftSel)||S.meetings[0]).id);renderSelect();return}
   /* status change of the meeting being watched */
   if(cur.status!==S.lastStatus&&S.lastStatusId===cur.id){if(cur.status==='live'&&!S.activeRoom){seatAttendees(cur,false)}if(cur.status==='ended'&&S.activeRoom){setTimeout(endScene,2500)}}
   S.lastStatus=cur.status;S.lastStatusId=cur.id;
@@ -680,8 +739,51 @@ setInterval(function(){
 },22000);
 
 
+
+/* ================= refresh safety: remember choices, resume an interrupted meeting ================= */
+function saveDraft(){try{localStorage.setItem('studio.draft.v1',JSON.stringify({who:C.who,room:C.room,topic:C.topic,limit:C.limit,mode:C.mode,sel:S.sel,agent:S.selAgent}))}catch(e){}}
+function loadDraft(){try{var d=JSON.parse(localStorage.getItem('studio.draft.v1')||'null');if(!d)return;
+  C.who=d.who||{};C.room=d.room||'auto';C.topic=d.topic||'';C.limit=d.limit||90;C.mode=d.mode==='working'?'working':'quick';S.draftSel=d.sel||null;
+  if(d.agent&&A[d.agent]){S.selAgent=d.agent;A[d.agent].sel=true}}catch(e){}}
+function checkInterrupted(m){
+  S.interrupted=null;
+  if(!m||m.status!=='live'||m.mode!=='quick'||(R.running&&R.mid===m.id))return;
+  var last=S.events.length?Date.parse(S.events[S.events.length-1].t):Date.parse(m.startedAt);
+  if(Date.now()-last>((m.timeLimitSeconds||90)*1000+45000))S.interrupted=m.id}
+function renderBanner(){
+  var b=$('#mBanner');if(!b)return;b.textContent='';var m=meetingById(S.sel);
+  if(!S.interrupted||!m||S.interrupted!==m.id)return;
+  var d=el('div','banner');d.appendChild(el('span',null,'This meeting stopped when the page that was running it was refreshed or closed.'));
+  if(S.canEdit){var r=el('div','row2');
+    if(S.sample&&S.db){var a=el('button','btn','Resume meeting');a.type='button';a.addEventListener('click',function(){resumeMeeting(m)});r.appendChild(a)}
+    var c=el('button','btn','End it');c.type='button';c.addEventListener('click',function(){closeInterrupted(m)});r.appendChild(c);d.appendChild(r)}
+  b.appendChild(d)}
+async function resumeMeeting(m){
+  if(R.running||!S.sample||!S.db)return;
+  var spoke={},out={};S.events.forEach(function(e){if(e.type==='say'&&e.agent!=='owner')spoke[e.agent]=1;if(e.type==='kick')out[e.agent]=1});
+  var order=(m.attendees||[]).filter(function(i){return !out[i]});
+  var cfg={order:order,topic:m.topic||m.title,room:m.room,limit:m.timeLimitSeconds||90,pending:order.filter(function(i){return !spoke[i]})};
+  R.running=true;R.stop=false;R.extra=0;R.cfg=cfg;R.order=order.slice();R.inbox=[];R.dbFail=false;R.mid=m.id;R.meeting=m;
+  R.seq=S.events.reduce(function(mx,e){return Math.max(mx,e.seq||0)},0);S.interrupted=null;renderBanner();syncDeck();
+  try{await S.sample('Reply with the single word ready.',{cache:false,modelTier:'quick'})}
+  catch(e){R.running=false;R.meeting=null;S.interrupted=m.id;renderBanner();syncDeck();msg('Could not resume: Claude access was not granted.','bad');return}
+  try{await writeEv({type:'note',text:'Meeting resumed after the page was refreshed.'});await runRounds(cfg)}catch(e){}
+  await closeMeeting(cfg)}
+async function closeInterrupted(m){
+  R.mid=m.id;R.meeting=m;R.seq=S.events.reduce(function(mx,e){return Math.max(mx,e.seq||0)},0);
+  try{await writeEv({type:'end',text:'Meeting ended: it was interrupted when the page was refreshed.'});m.status='ended';if(S.db)await S.db.doc('meetings/'+m.id).update({status:'ended',endedAt:nowIso()})}catch(e){}
+  S.interrupted=null;renderBanner();renderSelect();renderHeader();refreshUI()}
+
+/* ================= making the call impossible to miss ================= */
+function scrollToRoom(k){var sc=document.querySelector('.scroll'),r=ROOMS[k];if(!sc||!r||!sc.scrollTo)return;var kx=sc.scrollWidth/CW,pt=P(r.x+r.w/2,r.y+r.h/2,0);try{sc.scrollTo({left:Math.max(0,pt[0]*kx-sc.clientWidth/2),behavior:'smooth'})}catch(e){}}
+function updateBanner(){
+  var c=$('#calling');if(!c)return;
+  if(!S.activeRoom){c.hidden=true;return}
+  var inM=AG.filter(function(a){return a.state==='meeting'}),moving=inM.filter(function(a){return a.moving||a.delay>0}).length;
+  c.textContent='● '+ROOMS[S.activeRoom].n+' · '+(moving?moving+' on their way':inM.length+' in the room');c.hidden=false}
+
 /* ================= command deck: call meetings ================= */
-var R={running:false,ctl:null,stop:false,seq:0,mid:null,order:[],cfg:null,inbox:[],extra:0};
+var R={meeting:null,running:false,ctl:null,stop:false,seq:0,mid:null,order:[],cfg:null,inbox:[],extra:0};
 var ALLIDS=AG.map(function(a){return a.id});
 var TEAMS=[['Everyone',ALLIDS],['Leadership',['derek','mark']],['Design',['diana','kai']],['Engineering',['ethan','priya']],['QA and Release',['tess','bruno','dax']],['Content and SEO',['sofia','blake']]];
 var PRESETS=[
@@ -746,7 +848,7 @@ var MSGSTICKY=false;
 function setMsg(text,cls){var m=$('#dkMsg');if(!m)return;m.textContent=text||'';m.className='note2'+(cls?' '+cls:'')}
 function msg(text,cls){MSGSTICKY=!!text;setMsg(text,cls)}
 function syncDeck(){
-  if(!$('#dkTopic'))return;
+  if(!$('#dkTopic'))return;saveDraft();
   var ids=whoList(),n=ids.length,room=roomChoice();
   AG.forEach(function(a){var b=$('#dkPeople [data-who="'+a.id+'"]');if(b){b.setAttribute('aria-pressed',String(!!C.who[a.id]));b.disabled=R.running}});
   TEAMS.forEach(function(t,i){var b=$('#dkTeams [data-team="'+i+'"]');if(b){b.setAttribute('aria-pressed',String(t[1].every(function(x){return C.who[x]})));b.disabled=R.running}});
@@ -765,7 +867,8 @@ function syncDeck(){
 /* ----- writing the record ----- */
 function nowIso(){return new Date().toISOString()}
 function evId(n){return 'e'+String(n).padStart(4,'0')}
-async function writeEv(ev){R.seq++;ev.seq=R.seq;ev.t=nowIso();await S.db.doc('meetings/'+R.mid+'/events/'+evId(R.seq)).set(ev)}
+async function writeEv(ev){R.seq++;ev.seq=R.seq;ev.t=nowIso();S.seenIds[evId(R.seq)]=1;S.events.push(ev);S.queue.push(ev);pump();
+  if(S.db){try{await S.db.doc('meetings/'+R.mid+'/events/'+evId(R.seq)).set(ev)}catch(e){R.dbFail=true}}}
 function drain(){return new Promise(function(res){var t0=Date.now();(function chk(){if((!S.queue.length&&!S.playing)||Date.now()-t0>15000||R.stop)res();else setTimeout(chk,250)})()})}
 function histText(){return S.events.filter(function(e){return e.type==='say'}).slice(-10).map(function(e){var n=e.agent==='owner'?'Owner':(A[e.agent]?A[e.agent].n:e.agent);return n+': '+e.text}).join('\n')}
 function cleanText(t){return String(t||'').replace(/[*_#`>]/g,'').replace(/\s+/g,' ').trim().slice(0,700)}
@@ -785,14 +888,20 @@ async function startFromDeck(){
   if(C.mode==='working'){await sendRequest(cfg);return}
   if(!S.sample){msg('Quick meetings are not available in this view.','bad');return}
   if(!S.db){msg('The record is not available, so the meeting cannot be saved.','bad');return}
-  R.running=true;R.stop=false;R.extra=0;R.cfg=cfg;R.order=ids.slice();R.inbox=[];syncDeck();
-  msg('Asking for permission to use Claude in this page…');
+  R.running=true;R.stop=false;R.extra=0;R.cfg=cfg;R.order=ids.slice();R.inbox=[];R.dbFail=false;
+  var M={id:'q'+Date.now().toString(36),title:topic.length>60?topic.slice(0,57)+'…':topic,project:'69Shop',room:room,status:'live',startedAt:nowIso(),topic:topic,attendees:ids,timeLimitSeconds:cfg.limit,mode:'quick'};
+  R.mid=M.id;R.meeting=M;R.seq=0;S.followLive=true;
+  if(S.evUnsub){S.evUnsub();S.evUnsub=null}
+  clearTimeout(S.replayTimer);S.queue=[];S.playing=false;S.events=[];S.seenIds={};S.interrupted=null;$('#tx').textContent='';
+  S.meetings=[M].concat(S.meetings.filter(function(x){return x.id!==M.id}));S.sel=M.id;
+  resetScene(true);AG.forEach(function(a){a.badge=''});seatAttendees(M,false);scrollToRoom(room);
+  renderSelect();renderHeader();refreshUI();syncDeck();
+  msg('Calling everyone to the '+ROOMS[room].n+'. Allow Claude access if you are asked.');
   try{await S.sample('Reply with the single word ready.',{cache:false,modelTier:'quick'})}
-  catch(e){R.running=false;syncDeck();msg(e&&e.code==='not_granted'?'Permission was declined, so the meeting did not start.':'Claude could not be reached. Try again.','bad');return}
+  catch(e){R.running=false;R.meeting=null;S.meetings=S.meetings.filter(function(x){return x.id!==M.id});S.sel=null;endScene();renderSelect();renderHeader();syncDeck();msg(e&&e.code==='not_granted'?'Permission was declined, so the meeting did not start.':'Claude could not be reached. Try again.','bad');return}
   msg('');
-  R.mid='q'+Date.now().toString(36);R.seq=0;S.followLive=true;S.events=[];
   try{
-    await S.db.doc('meetings/'+R.mid).set({title:topic.length>60?topic.slice(0,57)+'…':topic,project:'69Shop',room:room,status:'live',startedAt:nowIso(),topic:topic,attendees:ids,timeLimitSeconds:cfg.limit,mode:'quick'});
+    if(S.db)await S.db.doc('meetings/'+R.mid).set(M);
     await writeEv({type:'start',text:'Meeting started in the '+ROOMS[room].n+'. '+ids.length+' attendee'+(ids.length===1?'':'s')+'. Each person has '+cfg.limit+' seconds to speak; anyone who does not answer in time is removed from the room.'});
     await sleep(ids.length*420+2500);
     await runRounds(cfg);
@@ -801,7 +910,7 @@ async function startFromDeck(){
 async function runRounds(cfg){
   var round=1;
   while(!R.stop&&round<=1+R.extra){
-    var list=cfg.order.slice();
+    var list=(round===1&&cfg.pending)?cfg.pending.slice():cfg.order.slice();
     for(var i=0;i<list.length&&!R.stop;i++){
       var id=list[i],a=A[id];if(!a||cfg.order.indexOf(id)<0||a.state==='kicked')continue;
       var extra='';if(R.inbox.length){extra='The owner just said: "'+R.inbox.join(' / ')+'". Address it directly.\n';R.inbox=[]}
@@ -821,9 +930,10 @@ async function closeMeeting(cfg){
     if(sum&&(sum.decisions||sum.actions))await writeEv({type:'summary',agent:'mark',text:'Summary',decisions:(sum.decisions||[]).map(cleanText).slice(0,6),actions:(sum.actions||[]).map(cleanText).slice(0,10)});
     var kicks=S.events.filter(function(e){return e.type==='kick'}).length;
     await writeEv({type:'end',text:(stopped?'Meeting ended by the owner. ':'Meeting ended. ')+kicks+(kicks===1?' person was':' people were')+' removed.'});
-    await S.db.doc('meetings/'+R.mid).update({status:'ended',endedAt:nowIso()})
+    if(R.meeting){R.meeting.status='ended';R.meeting.endedAt=nowIso()}
+    if(S.db)await S.db.doc('meetings/'+R.mid).update({status:'ended',endedAt:nowIso()})
   }catch(e){}
-  R.running=false;R.cfg=null;R.ctl=null;R.inbox=[];syncDeck();msg('Meeting saved. Replay it or download it from the transcript panel.','ok')}
+  R.running=false;R.cfg=null;R.ctl=null;R.inbox=[];renderSelect();renderHeader();syncDeck();msg(S.db&&!R.dbFail?'Meeting saved. Replay it or download it from the transcript panel.':'The meeting ran, but it could not be saved to the record.',S.db&&!R.dbFail?'ok':'bad')}
 function endMeeting(){if(!R.running)return;R.stop=true;if(R.ctl)R.ctl.abort();msg('Ending the meeting…')}
 async function ownerSay(){
   var i=$('#dkSay'),text=cleanText(i.value);if(!text||!R.running)return;i.value='';
@@ -844,14 +954,14 @@ async function initControls(){
   try{var u=await claude.use('user');S.canEdit=u?!!(await u.canEdit()):false}catch(e){S.canEdit=false}
   try{S.sample=await claude.use('sample')}catch(e){S.sample=null}
   try{S.room=await claude.use('room')}catch(e){S.room=null}
-  syncDeck()}
+  syncDeck();renderBanner()}
 
 /* ================= boot ================= */
-buildItems();buildStatic();
+loadDraft();buildItems();buildStatic();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(buildStatic);
 setInterval(buildStatic,600000);
 emptyState();renderSelect();refreshUI();renderHeader();buildDeck();
 requestAnimationFrame(frame);
-initData();initControls();
+initData();initControls();window.__studio={AG:AG,S:S,R:R};
 })();
 </script>
