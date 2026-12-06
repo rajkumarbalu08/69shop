@@ -1,0 +1,31 @@
+<h1>Search</h1>
+<p class="muted">Search is basic for now: it matches product names, brands and categories only.</p>
+<form action="/search/" method="get" role="search" class="cluster">
+<label for="q" class="visually-hidden">Search products</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Search products and brands">
+<button class="btn" type="submit">Search</button>
+</form>
+<p id="search-status" role="status" aria-live="polite"></p>
+<ul id="search-results" class="pgrid"></ul>
+<noscript><p>JavaScript is needed to search.</p></noscript>
+<script>
+(function () {
+  var q = (new URLSearchParams(location.search).get('q') || '').trim();
+  var input = document.getElementById('q'), st = document.getElementById('search-status'), ul = document.getElementById('search-results');
+  input.value = q;
+  if (!q) { st.textContent = 'Type a product, brand or category.'; return; }
+  var terms = q.toLowerCase().split(/\s+/);
+  fetch('/search-index.json').then(function (r) { return r.json(); }).then(function (all) {
+    var hits = all.filter(function (x) {
+      var hay = (x.name + ' ' + x.brand + ' ' + x.category).toLowerCase();
+      return terms.every(function (t) { return hay.indexOf(t) !== -1; });
+    });
+    st.textContent = hits.length ? hits.length + ' result' + (hits.length > 1 ? 's' : '') + ' for "' + q + '"' : 'No results for "' + q + '". Search is basic for now.';
+    hits.forEach(function (x) {
+      var li = document.createElement('li'), a = document.createElement('a'), p = document.createElement('p');
+      a.href = x.url; a.textContent = x.name; p.className = 'muted'; p.textContent = x.brand + ' / ' + x.category;
+      li.appendChild(a); li.appendChild(p); ul.appendChild(li);
+    });
+  }).catch(function () { st.textContent = 'Search is unavailable right now.'; });
+})();
+</script>

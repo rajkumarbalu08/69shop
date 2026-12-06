@@ -1,0 +1,86 @@
+/* 69Shop header (Diana). One header on every page. Swiss, hairlines, one red accent, light only.
+   Requires tokens.css + base.css. Replaces the old .site-header rules in components.css (different class names, no clash). */
+.hdr { position: sticky; top: 0; z-index: var(--z-nav); background: var(--bg); border-bottom: var(--border); }
+.hdr__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); min-height: 3.5rem; }
+.hdr__logo { font: 700 var(--fs-lg)/1 var(--font-sans); letter-spacing: -0.04em; text-decoration: none; display: inline-flex; align-items: center; min-height: 2.75rem; margin-right: auto; }
+.hdr__logo span { color: var(--accent-text); }
+.hdr__end { display: flex; align-items: center; gap: var(--s-1); }
+.hdr__links { list-style: none; margin: 0; padding: 0; display: flex; }
+
+.hdr__link, .hdr__icon, .hdr__go { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: 2.75rem; min-width: 2.75rem; padding: 0 var(--s-2); background: none; border: 0; border-radius: var(--radius); font: 500 var(--fs-sm)/1 var(--font-sans); color: var(--fg); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.hdr__link:hover, .hdr__icon:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: .3em; }
+.hdr__link[aria-current="page"] { box-shadow: inset 0 calc(-1 * var(--border-strong)) 0 var(--accent); }
+.hdr__link[aria-expanded="true"] { box-shadow: inset 0 calc(-1 * var(--border-strong)) 0 var(--fg); }
+.hdr svg { fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
+.hdr__count { display: inline-block; min-width: 1.5rem; padding: 0 var(--s-1); background: var(--accent); color: var(--on-accent); font: 700 var(--fs-xs)/1.5rem var(--font-mono); text-align: center; }
+.hdr__count[data-n="0"] { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 var(--hairline) var(--fg); }
+
+.hdr__input { flex: 1; min-width: 0; min-height: 2.75rem; padding: 0 var(--s-3); background: var(--bg); border: var(--hairline) solid var(--fg); border-right: 0; border-radius: var(--radius); font-size: var(--fs-sm); -webkit-appearance: none; appearance: none; }
+.hdr__input::placeholder { color: var(--fg-muted); opacity: 1; }
+.hdr__input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.hdr__go { background: var(--fg); color: var(--bg); border: var(--hairline) solid var(--fg); padding: 0; }
+.hdr__go:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); text-decoration: none; }
+.hdr__search { display: none; }
+.hdr__nav { display: none; }
+.hdr__acct { display: none; position: relative; }
+
+/* Mobile bar: search toggle opens a full-width row under the bar */
+.hdr__searchtoggle[aria-expanded="true"] { background: var(--fg); color: var(--bg); }
+.hdr.is-search .hdr__search { display: flex; order: 5; flex-basis: 100%; padding-bottom: var(--s-2); }
+
+/* Categories panel (desktop) */
+.hdr__mega { position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); border-bottom: var(--border-strong) solid var(--fg); }
+.hdr__mega[hidden] { display: none; }
+.mega { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-right: var(--border); }
+.mega__item { border-left: var(--border); padding: var(--s-3) var(--s-3) var(--s-4); min-width: 0; }
+.mega__link { display: grid; gap: var(--s-1); min-height: 2.75rem; text-decoration: none; }
+.mega__num { font: 500 var(--fs-xs)/1.2 var(--font-mono); letter-spacing: .08em; color: var(--accent-text); }
+.mega__name { font: 700 var(--fs-lg)/var(--lh-snug) var(--font-sans); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.mega__link:hover .mega__name { color: var(--accent-text); text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: var(--hairline); }
+.mega__desc { font-size: var(--fs-sm); color: var(--fg-muted); }
+.mega__brands { list-style: none; margin: var(--s-2) 0 0; padding: 0; border-top: var(--border); }
+.mega__brands a { display: flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; font-size: var(--fs-sm); text-decoration: none; }
+.mega__brands a:hover { color: var(--accent-text); text-decoration: underline; }
+.mega__item--soon { display: grid; align-content: start; gap: var(--s-1); color: var(--fg-muted); }
+.mega__item--soon .mega__name { color: var(--fg-muted); }
+.mega__soon { font: 500 var(--fs-xs)/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+
+/* Account disclosure (desktop) */
+.hdr__acctmenu { position: absolute; right: 0; top: 100%; z-index: var(--z-raised); min-width: 12rem; margin: 0; padding: 0; list-style: none; background: var(--bg); border: var(--hairline) solid var(--fg); }
+.hdr__acctmenu[hidden] { display: none; }
+.hdr__acctmenu a, .hdr__acctmenu button { display: flex; align-items: center; width: 100%; min-height: 2.75rem; padding: 0 var(--s-3); background: none; border: 0; border-bottom: var(--border); border-radius: 0; font: 500 var(--fs-sm)/1 var(--font-sans); text-align: left; text-decoration: none; color: var(--fg); cursor: pointer; }
+.hdr__acctmenu li:last-child > * { border-bottom: 0; }
+.hdr__acctmenu a:hover, .hdr__acctmenu button:hover { background: var(--fg); color: var(--bg); }
+
+/* Drawer (mobile) */
+.hdr__scrim { position: fixed; inset: 0; z-index: var(--z-overlay); background: rgb(10 10 10 / .55); }
+.hdr__drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-modal); width: min(24rem, 100%); display: block; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-left: var(--border-strong) solid var(--fg); padding-bottom: var(--s-5); }
+.hdr__scrim[hidden], .hdr__drawer[hidden] { display: none; }
+.hdr__drawer:not([hidden]) { animation: hdr-slide var(--t-fast) var(--ease-out); }
+@keyframes hdr-slide { from { transform: translateX(100%); } to { transform: none; } }
+.drawer__top { display: flex; align-items: center; justify-content: space-between; padding: var(--s-1) var(--margin); border-bottom: var(--border); min-height: 3.5rem; }
+.drawer__close { border: var(--hairline) solid var(--fg); padding: 0 var(--s-3); }
+.drawer__search { display: flex; padding: var(--s-3) var(--margin); }
+.drawer__h { margin: var(--s-3) var(--margin) var(--s-1); }
+.drawer__list { list-style: none; margin: 0; padding: 0; border-top: var(--border); }
+.drawer__list > li { border-bottom: var(--border); }
+.drawer__list a, .drawer__list button { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); width: 100%; min-height: 3rem; padding: 0 var(--margin); background: none; border: 0; border-radius: 0; font: 700 var(--fs-base)/1.2 var(--font-sans); letter-spacing: -0.02em; text-align: left; text-decoration: none; color: var(--fg); cursor: pointer; }
+.drawer__list a:hover, .drawer__list button:hover { color: var(--accent-text); }
+.drawer__list li.soon { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; padding: 0 var(--margin); color: var(--fg-muted); font-weight: 500; }
+.drawer__list li.soon span { font: 500 var(--fs-xs)/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.drawer__list--more { margin-top: var(--s-3); }
+.hdr__drawer .drawer__h + .drawer__list--more, .hdr__drawer .drawer__list--more + .drawer__h { margin-top: var(--s-3); }
+html.hdr-lock { overflow: hidden; padding-right: var(--hdr-sbw, 0px); }
+
+@media (min-width: 56.25em) { /* 900px */
+  .hdr__bar { flex-wrap: nowrap; gap: 0 var(--s-2); min-height: 4rem; }
+  .hdr__logo { margin-right: var(--s-3); }
+  .hdr__nav { display: block; }
+  .hdr__search { display: flex; flex: 1 1 auto; min-width: 8rem; max-width: 36rem; margin-inline: var(--s-2) auto; }
+  .hdr.is-search .hdr__search { order: 0; flex-basis: auto; padding: 0; }
+  .hdr__acct { display: block; }
+  .hdr__searchtoggle, .hdr__menubtn, .hdr__scrim, .hdr__drawer { display: none !important; }
+  .hdr__end { margin-left: 0; }
+}
+@media (min-width: 64em) { .hdr__link { padding: 0 var(--s-3); font-size: var(--fs-base); } .hdr__logo { margin-right: var(--s-4); } }
+@media (prefers-reduced-motion: reduce) { .hdr__drawer:not([hidden]) { animation: none; } }

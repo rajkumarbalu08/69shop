@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sign in | 69Shop</title>
+<link rel="icon" href="/assets/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/account.css">
+<script src="/js/nav.js" defer></script>
+</head>
+<body data-surface="swiss">
+<a class="skip-link" href="#main">Skip to content</a>
+<!--HEADER-->
+<main id="main" class="auth">
+  <div class="container">
+    <div class="auth__card">
+      <p class="label">Account</p>
+      <h1 class="auth__h">Sign in</h1>
+      <p class="auth__note" data-auth-note>Sign-in opens at launch.</p>
+
+      <button class="btn btn--secondary btn--block auth__google" type="button" id="google-btn" data-auth-gate disabled aria-disabled="true" aria-describedby="auth-status">
+        Continue with Google
+      </button>
+
+      <p class="auth__or label" aria-hidden="true"><span>or</span></p>
+
+      <form class="auth__form" id="signin-form" novalidate>
+        <div class="field">
+          <label for="si-email">Email</label>
+          <input class="input" id="si-email" name="email" type="email" autocomplete="email" inputmode="email" data-auth-gate disabled aria-disabled="true" aria-describedby="si-error">
+        </div>
+        <div class="field">
+          <label for="si-pass">Password</label>
+          <input class="input" id="si-pass" name="password" type="password" autocomplete="current-password" data-auth-gate disabled aria-disabled="true" aria-describedby="si-error">
+        </div>
+        <p class="auth__error" id="si-error" aria-live="assertive"></p>
+        <p class="auth__status visually-hidden" id="auth-status" aria-live="polite"></p>
+        <button class="btn btn--block" type="submit" data-auth-gate disabled aria-disabled="true">Sign in</button>
+      </form>
+
+      <p class="auth__later muted">Sign-in with a phone code comes later.</p>
+      <p class="auth__later"><a href="/">Back to the shop</a></p>
+    </div>
+  </div>
+</main>
+<!--FOOTER-->
+</body>
+</html>

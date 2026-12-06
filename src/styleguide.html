@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/header.css">
 <script src="/js/nav.js" defer></script>
 <style>
 .sec{padding-block:var(--s-7);border-bottom:var(--border)}
@@ -31,20 +32,7 @@ th,td{text-align:left;padding:var(--s-2);border-bottom:var(--border)}
 </head>
 <body data-surface="swiss">
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="container">
-  <div class="site-header__bar">
-    <a class="logo" href="/styleguide.html" aria-label="69Shop home">69<span>Shop</span></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">Menu</button>
-  </div>
-  <nav class="site-header__nav" id="site-menu" aria-label="Main">
-    <ul class="site-menu">
-      <li><a href="#components" aria-current="page">Components</a></li>
-      <li><a href="#forms">Forms</a></li>
-      <li><a href="#cards">Cards</a></li>
-      <li><a href="#feedback">Feedback</a></li>
-    </ul>
-  </nav>
-</div></header>
+<!--HEADER-->
 <main id="main">
 
 <section class="sec" data-surface="swiss" aria-labelledby="h-swiss"><div class="container">
@@ -207,15 +195,7 @@ th,td{text-align:left;padding:var(--s-2);border-bottom:var(--border)}
 </div></section>
 
 </main>
-<footer class="site-footer"><div class="container">
-  <div class="grid">
-    <div class="col m-4 d-4"><p class="logo">69<span>Shop</span></p><p class="muted">Independent Indian brands, one bag.</p></div>
-    <nav class="col m-2 d-2" aria-label="Shop"><h2>Shop</h2><ul><li><a href="#cards">Brands</a></li><li><a href="#cards">New in</a></li></ul></nav>
-    <nav class="col m-2 d-2" aria-label="Help"><h2>Help</h2><ul><li><a href="#forms">Shipping</a></li><li><a href="#forms">Returns</a></li></ul></nav>
-    <nav class="col m-4 d-2" aria-label="Legal"><h2>Legal</h2><ul><li><a href="#main">Terms</a></li><li><a href="#main">Privacy</a></li></ul></nav>
-  </div>
-  <div class="site-footer__base"><span>&copy; 69Shop.in</span><span>Made in India</span></div>
-</div></footer>
+<!--FOOTER-->
 <div class="toast-region" id="toasts" aria-live="polite"></div>
 <script>
 document.getElementById('toast-demo').addEventListener('click',function(){var t=document.createElement('div');t.className='toast toast--success';t.innerHTML='<span>Saved</span>';var b=document.createElement('button');b.type='button';b.textContent='Dismiss';b.onclick=function(){t.remove()};t.appendChild(b);document.getElementById('toasts').appendChild(t);setTimeout(function(){t.remove()},6000)});
