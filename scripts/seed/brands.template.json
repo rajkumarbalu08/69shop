@@ -1,5 +1,5 @@
 {
-  "_SAMPLE": "SAMPLE DATA ONLY. Fake placeholder content for QA. Never launch with these. Keys starting with _ are ignored by the seed script.",
+  "_SAMPLE": "SAMPLE DATA ONLY. Fake placeholder content for QA. Never launch with these. Keys starting with _ are ignored by the seed script. The "private" object is written to brands/{id}/private/details, NOT the public brand doc (D10).",
   "brands": [
     {
       "id": "sample-brand-one",
@@ -10,10 +10,10 @@
       "logo": "images/sample/brand-one-logo.webp",
       "status": "active",
       "ownerUid": "REPLACE_WITH_AUTH_UID",
-      "gstin": "00AAAAA0000A1Z0",
       "city": "Sample City",
       "policy": { "shipping": "SAMPLE: ships in 3-5 days", "returns": "SAMPLE: 7-day returns" },
-      "isSample": true
+      "isSample": true,
+      "private": { "gstin": "00AAAAA0000A1Z0" }
     },
     {
       "id": "sample-brand-two",
@@ -24,10 +24,10 @@
       "logo": "images/sample/brand-two-logo.webp",
       "status": "active",
       "ownerUid": "REPLACE_WITH_AUTH_UID",
-      "gstin": "00BBBBB0000B1Z0",
       "city": "Sample Town",
       "policy": { "shipping": "SAMPLE: ships in 2-4 days", "returns": "SAMPLE: no returns" },
-      "isSample": true
+      "isSample": true,
+      "private": { "gstin": "00BBBBB0000B1Z0" }
     }
   ]
 }

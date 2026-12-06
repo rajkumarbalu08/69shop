@@ -92,3 +92,21 @@ Single `payments` and `shipping` module interface so the storefront and orders w
 7. Brand onboarding: invite-only (admin creates brand accounts) for launch? (Recommended yes.)
 8. Domain/email: is 69shop.in DNS under owner control, and which sender address for order emails?
 9. Authority to touch `firebase.json` for clean URLs/cache headers (D3), and OK to use Cloud Functions (requires Firebase Blaze plan, billing enabled)?
+
+## D9 (2026-12-06) Owner decisions: invite-only, light-only, categories
+- OWNER: brand sign-up is **invite-only**. Admin creates brands and brand accounts; the public "become a brand" form (applications) stays optional/Should and only collects interest.
+- OWNER: site is **light-only for launch**. No dark mode, no `prefers-color-scheme` switching. Diana: cream ground for Swiss/Atelier surfaces; the 3D `showroom` dark stage in DESIGN-TOKENS is a bounded exception inside the canvas area only, OWNER to confirm it is acceptable.
+- OWNER wants to review a category list: see docs/CATEGORIES.md (PENDING owner approval; slugs become public URLs, so lock before seeding products).
+
+## D10 (2026-12-06) GST: details later, GSTIN moved to a private subdocument
+Owner will supply GST details later (who invoices, rates, brand GSTINs). Meanwhile `gstin` leaves the public brand doc and lives in `brands/{brandId}/private/details`, readable/writable only by that brand's owner and admin. Updated: DATA-MODEL.md (schema, tests 39-45), firestore.rules (new match block; `gstin` removed from brand-editable fields), seed template (`private` object). Seed script must write `private` to the subdoc. Still open: GST invoicing model, invoice numbering, tax-inclusive display (needed before live payments).
+
+## D11 (2026-12-06) OWNER approved firebase.json change and Blaze plan (Cloud Functions)
+Owner approved; the owner must upgrade to Blaze in the Firebase console themselves (billing required; set a budget alert). **firebase.json is NOT edited yet.** Planned for sprint 2, applied by Dax after Derek sign-off:
+- `hosting.cleanUrls: true` (already) plus `trailingSlash: true` (D3 canonical `/p/brand/slug/`).
+- `hosting.headers`: HTML `no-cache` / short max-age (e.g. 300); hashed assets and images `public, max-age=31536000, immutable`; security headers (X-Content-Type-Options, Referrer-Policy, frame protection).
+- `hosting.rewrites`/redirects: one shell each for `/cart`, `/checkout`, `/account`, `/brand-admin`, `/admin`; `/api/**` to Functions where needed; a real 404 page.
+- `functions`: source dir (kept outside repo disk budget, Node runtime) for checkout, Razorpay webhook, role claims, split orders.
+- `firestore`: `rules` -> `firestore.rules`, `indexes` -> `firestore.indexes.json`.
+Why: SEO URLs and caching (D3), money logic server-side (D2, D8), rules and indexes only take effect when wired in.
+**WARNING:** deploying `firestore.rules` to the live project replaces the rules currently serving existing customer data; a strict default-deny set can lock out or break existing collections and users. Before any rules deploy: (1) export and back up the CURRENT live rules (`firebase firestore:rules` / console copy, saved to a dated file outside the repo); (2) inventory existing collections and who reads them; (3) pass all emulator cases in DATA-MODEL.md plus cases for existing live data; (4) deploy to a staging/preview first if possible; (5) Derek and owner explicit go before live. Rollback = re-deploy the backed-up rules.

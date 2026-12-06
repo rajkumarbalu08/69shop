@@ -43,8 +43,18 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
       allow update: if isAdmin()
         || (isBrand() && myBrand() == brandId
-            && changedOnly(['story','heroImage','logo','city','gstin','policy','updatedAt'])
+            && changedOnly(['story','heroImage','logo','city','policy','updatedAt'])
             && request.resource.data.story.size() <= 5000);
+    }
+
+    // Private brand details (GSTIN etc., D10): ONLY that brand's owner and admin. Never public.
+    match /brands/{brandId}/private/{doc} {
+      allow read: if isAdmin() || (isBrand() && myBrand() == brandId);
+      allow create, update: if isAdmin()
+        || (isBrand() && myBrand() == brandId
+            && request.resource.data.keys().hasOnly(['gstin','updatedAt'])
+            && (!('gstin' in request.resource.data) || (request.resource.data.gstin is string && request.resource.data.gstin.size() == 15)));
+      allow delete: if isAdmin();
     }
 
     // ---------- products ----------

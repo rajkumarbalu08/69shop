@@ -10,7 +10,8 @@ Implements DECISIONS D4 and D6. **Status: DRAFT.** `firestore.rules` and `firest
 
 ## 2. Collections
 **users/{uid}**: email string, name string, role string (mirror of claim, informational), brandId string?, createdAt ts.
-**brands/{brandId}**: slug string, name string, story string (<=5000), heroImage string, logo string, status `pending|active|suspended`, ownerUid string, gstin string? (note: readable by anyone who can read the brand doc; see open item), city string, policy map {shipping, returns}, createdAt ts, updatedAt ts.
+**brands/{brandId}**: slug string, name string, story string (<=5000), heroImage string, logo string, status `pending|active|suspended`, ownerUid string, city string, policy map {shipping, returns}, createdAt ts, updatedAt ts.
+**brands/{brandId}/private/details** (D10): gstin string? (15 chars), updatedAt ts. Readable and writable only by that brand's owner (claim brandId == id) and admin. Never in the export, never public. More private fields (bank, PAN) may go here later.
 **products/{productId}**: brandId string, slug string, name string, description string, category string, price int (paise), mrp int (paise, >= price), images string[] (<=10), variants map[] {sku string, size string, stock int}, status `draft|active`, model3d map? {url, posterUrl}, createdAt ts, updatedAt ts.
 **carts/{uid}**: items map[] {productId, sku, qty int}, updatedAt ts. Doc ID = uid.
 **checkouts/{id}**: uid string, address map, total int (paise), currency `INR`, razorpayOrderId string, status `created|paid|failed`, createdAt ts. Functions only.
@@ -72,9 +73,16 @@ Actors: anon, shopperA, shopperB, brandX (brandId=x), brandY, admin. Fixtures: b
 | 36 | brandX | update own brand status to active, or ownerUid | DENY |
 | 37 | anon | read/write any unlisted collection | DENY |
 | 38 | admin | create product for any brand, update brand status | ALLOW |
+| 39 | anon | read brands/x/private/details | DENY |
+| 40 | shopperA | read brands/x/private/details | DENY |
+| 41 | brandY | read brands/x/private/details | DENY |
+| 42 | brandX | read and write own brands/x/private/details (gstin 15-char string) | ALLOW |
+| 43 | brandX | write private/details with extra fields or gstin not 15 chars | DENY |
+| 44 | admin | read and write brands/x/private/details | ALLOW |
+| 45 | brandX | update public brand doc adding a `gstin` field | DENY |
 
 ## 7. Known gaps / owner decisions
-- `gstin` sits on the public-readable brand doc in this draft. Recommend moving it to `brands/{id}/private/info` (admin+brand read) before launch; Derek to apply when rules are finalised. Export script already excludes it.
+- DONE (D10): GSTIN moved to `brands/{id}/private/details`; public brand doc no longer allows a `gstin` field. Owner to supply GST details later.
 - Brand role with a **suspended** brand can still write by claim; the Function that suspends should also clear the `brandId` claim.
 - Stock is validated as client-writable by the owning brand; buyer decrement happens in Functions.
 - Storage rules (brand uploads to `brands/{brandId}/`, images <= 2 MB) are still to write.
