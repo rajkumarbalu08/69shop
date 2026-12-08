@@ -15,7 +15,7 @@ if (!fs.existsSync(DIST)) { console.error('dist not found: ' + DIST); process.ex
 const HEADERLESS = new Set(['/lab/showroom.html']);
 const BREADCRUMB_EXCEPTIONS = new Set(['/404.html', '/lab/showroom.html', '/landing.html', '/account/sign-in/index.html']);
 const MAX_TOP = 8;
-const NOINDEX_PREFIXES = ['/account/', '/cart', '/checkout'];
+const NOINDEX_PREFIXES = ['/account/', '/cart', '/checkout', '/order-confirmation'];
 
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e =>
   e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);

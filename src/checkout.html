@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/assets/logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Checkout | 69Shop</title>
+<meta name="description" content="Checkout design preview. Payment is not live yet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/pages.css">
+<script src="/js/nav.js" defer></script>
+<script src="/js/cart.js" defer></script>
+<script src="/js/checkout.js" defer></script>
+</head>
+<body data-surface="swiss">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="sample-bar">Design preview. Payment is not live. Items, prices and shipping are SAMPLE placeholders.</div>
+<!--HEADER-->
+<main id="main" class="co"><div class="container">
+<div class="cart-head">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/cart.html">Bag</a></li><li><span aria-current="page">Checkout</span></li></ol></nav>
+  <h1 style="margin-block:var(--s-3) var(--s-2)">Checkout</h1>
+  <ol class="co-steps" aria-label="Checkout steps">
+    <li><span class="co-steps__no" aria-hidden="true">01</span> Address</li>
+    <li><span class="co-steps__no" aria-hidden="true">02</span> Delivery</li>
+    <li><span class="co-steps__no" aria-hidden="true">03</span> Payment <span class="muted">(coming soon)</span></li>
+  </ol>
+</div>
+
+<div class="grid">
+  <div class="col m-8 d-7">
+    <section class="co-sec" aria-labelledby="co-addr-h">
+      <div class="co-sec__head"><span class="co-sec__no" aria-hidden="true">01</span><h2 id="co-addr-h">Delivery address</h2></div>
+      <form id="co-form" class="co-form" novalidate>
+        <p class="muted text-sm">Nothing you type here is saved or sent anywhere. It stays on this page.</p>
+        <div class="co-form__row">
+          <div class="field">
+            <label for="co-name">Full name</label>
+            <input class="input" id="co-name" name="name" type="text" autocomplete="name" required aria-describedby="co-name-err">
+            <p class="field__error" id="co-name-err">Enter the name of the person receiving the order.</p>
+          </div>
+          <div class="field">
+            <label for="co-phone">Mobile number</label>
+            <input class="input" id="co-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" required aria-describedby="co-phone-hint co-phone-err">
+            <p class="field__hint" id="co-phone-hint">10 digits, for delivery updates.</p>
+            <p class="field__error" id="co-phone-err">Enter a 10-digit mobile number.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="co-line1">House, flat, building</label>
+          <input class="input" id="co-line1" name="line1" type="text" autocomplete="address-line1" required aria-describedby="co-line1-err">
+          <p class="field__error" id="co-line1-err">Enter your house, flat or building.</p>
+        </div>
+        <div class="field">
+          <label for="co-line2">Street, area, landmark <span class="muted">(optional)</span></label>
+          <input class="input" id="co-line2" name="line2" type="text" autocomplete="address-line2">
+        </div>
+        <div class="co-form__row co-form__row--3">
+          <div class="field">
+            <label for="co-pin">PIN code</label>
+            <input class="input" id="co-pin" name="pin" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="6" required aria-describedby="co-pin-err">
+            <p class="field__error" id="co-pin-err">Enter a 6-digit PIN code.</p>
+          </div>
+          <div class="field">
+            <label for="co-city">City</label>
+            <input class="input" id="co-city" name="city" type="text" autocomplete="address-level2" required aria-describedby="co-city-err">
+            <p class="field__error" id="co-city-err">Enter your city.</p>
+          </div>
+          <div class="field">
+            <label for="co-state">State</label>
+            <select class="select" id="co-state" name="state" autocomplete="address-level1" required aria-describedby="co-state-err">
+              <option value="">Choose</option>
+              <option>Andaman and Nicobar Islands</option><option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chandigarh</option><option>Chhattisgarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jammu and Kashmir</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Ladakh</option><option>Lakshadweep</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Puducherry</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option>
+            </select>
+            <p class="field__error" id="co-state-err">Choose your state.</p>
+          </div>
+        </div>
+        <button class="btn btn--secondary" type="submit">Use this address</button>
+        <p id="co-form-msg" class="co-form__msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="co-sec" aria-labelledby="co-del-h">
+      <div class="co-sec__head"><span class="co-sec__no" aria-hidden="true">02</span><h2 id="co-del-h">Delivery</h2></div>
+      <p class="muted text-sm">Each brand ships its own items, so you may get more than one parcel.</p>
+      <div id="co-delivery"><noscript><p>JavaScript is needed to show your items.</p></noscript></div>
+      <p class="text-sm co-ph">Delivery dates: [PLACEHOLDER: delivery estimates come with the shipping partner integration]</p>
+    </section>
+
+    <section class="co-sec" aria-labelledby="co-pay-h">
+      <div class="co-sec__head"><span class="co-sec__no" aria-hidden="true">03</span><h2 id="co-pay-h">Payment</h2></div>
+      <p>Online payment is not switched on yet. You cannot place an order from this page.</p>
+    </section>
+  </div>
+
+  <div class="col m-8 d-5">
+    <aside class="summary" aria-labelledby="co-sum-h">
+      <h2 id="co-sum-h" style="font-size:var(--fs-xl)">Order summary</h2>
+      <div id="co-summary"><noscript><p>JavaScript is needed to show your order summary.</p></noscript></div>
+      <p class="text-sm co-ph">Taxes: [PLACEHOLDER: GST details from the owner]</p>
+      <p class="text-sm co-ph">[PLACEHOLDER: terms and returns acknowledgement text from the owner] See <a href="/legal/terms/">Terms</a> and <a href="/help/returns/">Returns</a>.</p>
+      <button class="btn btn--lg btn--block co-pay" type="button" disabled aria-describedby="co-pay-note">Pay (payment coming soon)</button>
+      <p class="muted text-sm" id="co-pay-note" style="margin-top:var(--s-2)">Payment coming soon. No money is taken and no order is created.</p>
+      <p class="text-sm" style="margin-top:var(--s-3)"><a href="/cart.html">Back to bag</a></p>
+    </aside>
+  </div>
+</div>
+</div></main>
+<!--FOOTER-->
+</body>
+</html>

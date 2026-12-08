@@ -21,7 +21,9 @@
     if (hit) hit.qty = Math.min(10, hit.qty + (qty || 1)); else lines.push({ id: id, size: size || '', qty: qty || 1 });
     save(lines);
   }
-  window.Shop69Cart = { add: add, count: count, catalog: CATALOG, inr: inr };
+  /* one totals rule for bag and checkout (SAMPLE: flat fee and threshold are placeholders, see docs/PAYMENTS.md) */
+  function totals(lines) { var sub = 0, mrp = 0; (lines || load()).forEach(function (l) { var p = CATALOG[l.id]; sub += p.price * l.qty; mrp += p.mrp * l.qty; }); var ship = !sub || sub >= FREE_AT ? 0 : 99; return { sub: sub, mrp: mrp, ship: ship, total: sub + ship }; }
+  window.Shop69Cart = { add: add, count: count, catalog: CATALOG, inr: inr, lines: load, totals: totals };
 
   var root = document.getElementById('cart-root');
   function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }
@@ -39,9 +41,8 @@
       var a = el('a', 'btn', 'Continue shopping'); a.href = '/landing.html'; em.appendChild(a);
       root.appendChild(em); return;
     }
-    var sub = 0, mrp = 0, groups = {};
-    lines.forEach(function (l, i) { var p = CATALOG[l.id]; sub += p.price * l.qty; mrp += p.mrp * l.qty; (groups[p.brand] = groups[p.brand] || []).push([l, i, p]); });
-    var ship = sub >= FREE_AT ? 0 : 99; /* SAMPLE flat rate */
+    var groups = {}, tt = totals(lines), sub = tt.sub, mrp = tt.mrp, ship = tt.ship;
+    lines.forEach(function (l, i) { var p = CATALOG[l.id]; (groups[p.brand] = groups[p.brand] || []).push([l, i, p]); });
     var grid = el('div', 'grid'), left = el('div', 'col m-8 d-8'), right = el('div', 'col m-8 d-4');
     var s = el('div', 'ship'), left_msg = sub >= FREE_AT ? 'You have free shipping (sample threshold).' : 'Add ' + inr(FREE_AT - sub) + ' more for free shipping (sample threshold).';
     s.appendChild(el('p', null, left_msg));
@@ -74,8 +75,8 @@
     [['MRP total', inr(mrp)], ['Discount', '−' + inr(mrp - sub)], ['Subtotal', inr(sub)], ['Shipping (sample)', ship ? inr(ship) : 'Free']].forEach(function (r) { dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', null, r[1])); });
     dl.appendChild(el('dt', 'total', 'Total')); dl.appendChild(el('dd', 'total', inr(sub + ship)));
     sm.appendChild(dl);
-    var co = el('a', 'btn btn--lg btn--block', 'Checkout'); co.href = '#checkout'; co.setAttribute('aria-disabled', 'true'); co.addEventListener('click', function (e) { e.preventDefault(); });
-    sm.appendChild(co); sm.appendChild(el('p', 'muted text-sm', 'Checkout is not built yet. Taxes and final shipping are placeholders.')).style.marginTop = 'var(--s-3)';
+    var co = el('a', 'btn btn--lg btn--block', 'Checkout'); co.href = '/checkout.html';
+    sm.appendChild(co); sm.appendChild(el('p', 'muted text-sm', 'Payment is not live yet. Taxes and final shipping are placeholders.')).style.marginTop = 'var(--s-3)';
     right.appendChild(sm); grid.appendChild(left); grid.appendChild(right); root.appendChild(grid);
     if (live && root._msg) { live.textContent = root._msg; root._msg = ''; }
   }

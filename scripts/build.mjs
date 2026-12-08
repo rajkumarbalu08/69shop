@@ -302,7 +302,7 @@ const headerHtml = readPartial('header.html'), footerHtml = readPartial('footer.
 if (errors.length) fail();
 const fill = (h) => h.replace(/\{\{CATEGORY_MEGA_ITEMS\}\}/g, () => catMega).replace(/\{\{CATEGORY_DRAWER_ITEMS\}\}/g, () => catDrawer);
 const EXEMPT = new Set(['lab/showroom.html']); // own dark surface, no site chrome
-const NOINDEX_PAGES = (rel) => rel === 'cart.html' || rel.startsWith('account/'); // never indexed, never in sitemap
+const NOINDEX_PAGES = (rel) => ['cart.html', 'checkout.html', 'order-confirmation.html'].includes(rel) || rel.startsWith('account/'); // never indexed, never in sitemap
 const walk = (d) => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
 const setRobots = (h, v) => /<meta name="robots"[^>]*>/.test(h) ? h.replace(/<meta name="robots"[^>]*>/, `<meta name="robots" content="${v}">`) : h.replace('</head>', `<meta name="robots" content="${v}">\n</head>`);
 let injected = 0;
@@ -337,13 +337,13 @@ if (errors.length) fail();
 const total = pages.length;
 if (!PREVIEW) {
   const urls = [{ url: '/' }, ...pages];
-  for (const u of urls) if (/^\/(account|cart|search)(\/|\.|$)/.test(u.url)) err(`sitemap must not list ${u.url}`);
+  for (const u of urls) if (/^\/(account|cart|checkout|order-confirmation|search)(\/|\.|$)/.test(u.url)) err(`sitemap must not list ${u.url}`);
   if (errors.length) fail();
   writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n${sample ? '<!-- SAMPLE DATA build: every listed page carries noindex; robots.txt disallows all -->\n' : ''}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u.url}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 }
 writeFileSync(join(dist, 'robots.txt'), PREVIEW || sample
-  ? 'User-agent: *\nDisallow: /\nDisallow: /account/\nDisallow: /cart\n'
-  : `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /brand-admin/\nDisallow: /account/\nDisallow: /cart\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  ? 'User-agent: *\nDisallow: /\nDisallow: /account/\nDisallow: /cart\nDisallow: /checkout\nDisallow: /order-confirmation\n'
+  : `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /brand-admin/\nDisallow: /account/\nDisallow: /cart\nDisallow: /checkout\nDisallow: /order-confirmation\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 console.log(`Pre-rendered from ${(catalogPath || 'no catalog').replace(root + '/', '')} (sample=${sample}, SITE_ENV=${process.env.SITE_ENV || 'unset'}${PREVIEW || sample ? ', noindex' : ''})`);
 console.log(`  pages: ${total} (categories ${counts.category}, brands ${counts.brand}, brand directory ${counts.directory}, products ${counts.product}); sitemap URLs: ${PREVIEW ? 0 : total + 1}; header/footer injected into ${injected} pages`);
