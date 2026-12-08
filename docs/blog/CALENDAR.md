@@ -34,6 +34,10 @@ Launch day: **23 Dec 2026** (Wed). Calendar runs 23 Dec to 21 Jan. Four launch p
 | Mon 18 Jan | Adv. Gadgets | Brand spotlight | Meet [Gadget Brand] [VERIFY brand] | idea |
 | Wed 20 Jan | Electronics | Comparison | Wired or wireless audio: which suits how you listen | idea |
 | Thu 21 Jan | Adv. Gadgets | Decision guide | Is a new gadget worth it? A 5-question check | idea |
+**Issue #9 status (2026-12-08):** categories now decided (Clothing, Footwear, Beauty and Grooming, Home and Living, Electronics; new products only). Two general buying guides drafted in `docs/blog/drafts/`, status DRAFT, needs Raj's approval, all return/warranty/compliance text left as [PLACEHOLDER]:
+- `how-to-check-size-and-fit-online.md` (Fashion guide, fits the 15 Jan "Size and fit" slot; can be moved earlier)
+- `what-to-check-when-buying-electronics-online.md` (Electronics guide, fits the 5 Jan slot or a launch-week slot)
+L3 (earbuds) and L4 (smartwatch vs fitness band) stay on hold: the Advanced Gadgets category was dropped from launch (D13), wearables are now an Electronics filter tag. Owner to say whether L4 is rewritten or cut.
 Reserve (swap in if a slot slips): Fashion "Caring for [fabric from a listed product] [VERIFY]"; All "One month in: what we learned (only real numbers)".
 Cadence: 4 posts in week 1 (launch), then 2 to 3 per week. Brand spotlights depend on brand-supplied text; if none arrives, replace with a guide of the same theme.
 Cut line: if the 16 Dec checkpoint slips, drop to 2 launch posts (L1 plus L2), per SCOPE "Should". If electronics or gadgets brands are not confirmed, run Fashion plus generic explainers only and tell the owner.
