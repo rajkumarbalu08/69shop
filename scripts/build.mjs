@@ -292,6 +292,9 @@ if (existsSync(join(root, 'src/index.html'))) err('src/index.html must not exist
   if (!h.includes('</head>')) err('src/landing.html: no </head>');
   h = h.replace('</head>', head + '</head>');
   writeFileSync(join(dist, 'index.html'), h);
+  if (!sample && !PREVIEW && /<meta name="robots"[^>]*noindex/.test(h)) warn('home page (src/landing.html) still has noindex: remove it, and the "(sample)" title/description, before launch');
+  // landing.html is a design copy of the home page: point its canonical at / (same head as the home page) so it is not a duplicate
+  writeFileSync(join(dist, 'landing.html'), h);
 }
 if (errors.length) fail();
 
