@@ -44,7 +44,8 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (isBrand() && myBrand() == brandId
             && changedOnly(['story','heroImage','logo','city','policy','updatedAt'])
-            && request.resource.data.story.size() <= 5000);
+            && request.resource.data.get('story', '') is string
+            && request.resource.data.get('story', '').size() <= 5000);
     }
 
     // Private brand details (GSTIN etc., D10): ONLY that brand's owner and admin. Never public.
@@ -66,11 +67,24 @@ service cloud.firestore {
         || (isBrand()
             && request.resource.data.brandId == myBrand()
             && get(/databases/$(database)/documents/brands/$(myBrand())).data.status == 'active'
-            && validProduct(request.resource.data));
+            && validProduct(request.resource.data)
+            && !('compliance' in request.resource.data)       // admin-only (COMPLIANCE-ELECTRONICS)
+            && !('gstRate' in request.resource.data)           // admin-only (DATA-MODEL 2a)
+            && (request.resource.data.get('category', '') != 'electronics'
+                || request.resource.data.status == 'draft'));  // electronics: admin activates
       allow update: if isAdmin()
         || (isBrand() && resource.data.brandId == myBrand()
             && request.resource.data.brandId == resource.data.brandId   // cannot move to another brand
-            && validProduct(request.resource.data));
+            && validProduct(request.resource.data)
+            && unchanged('compliance') && unchanged('gstRate')   // admin-only fields
+            // electronics: a brand may not activate (or re-categorise into) electronics;
+            // an already-active electronics product (admin-verified) may be edited and stay active.
+            && (!(request.resource.data.get('category', '') == 'electronics'
+                  || resource.data.get('category', '') == 'electronics')
+                || request.resource.data.status == 'draft'
+                || (resource.data.status == 'active'
+                    && resource.data.get('category', '') == 'electronics'
+                    && request.resource.data.get('category', '') == 'electronics')));
       // Ordered products are never deleted (set status draft). Only admin may hard-delete.
       allow delete: if isAdmin();
     }
@@ -80,7 +94,31 @@ service cloud.firestore {
         && p.mrp is int && p.mrp >= p.price && p.mrp <= 100000000
         && p.status in ['draft','active']
         && p.images is list && p.images.size() <= 10
-        && p.variants is list && p.variants.size() >= 1 && p.variants.size() <= 30;
+        && p.variants is list && p.variants.size() >= 1 && p.variants.size() <= 30
+        && validVariants(p.variants)
+        && p.get('condition', 'new') == 'new';   // refurbished / open-box not allowed (D13)
+    }
+    // Rules have no loops: check each possible index (list is capped at 30 above).
+    function validVariant(v) {
+      return v is map && v.sku is string && v.sku.size() > 0
+        && v.stock is int && v.stock >= 0;
+    }
+    function validVariants(vs) {
+      return (vs.size() <= 0 || validVariant(vs[0])) && (vs.size() <= 1 || validVariant(vs[1]))
+        && (vs.size() <= 2 || validVariant(vs[2])) && (vs.size() <= 3 || validVariant(vs[3]))
+        && (vs.size() <= 4 || validVariant(vs[4])) && (vs.size() <= 5 || validVariant(vs[5]))
+        && (vs.size() <= 6 || validVariant(vs[6])) && (vs.size() <= 7 || validVariant(vs[7]))
+        && (vs.size() <= 8 || validVariant(vs[8])) && (vs.size() <= 9 || validVariant(vs[9]))
+        && (vs.size() <= 10 || validVariant(vs[10])) && (vs.size() <= 11 || validVariant(vs[11]))
+        && (vs.size() <= 12 || validVariant(vs[12])) && (vs.size() <= 13 || validVariant(vs[13]))
+        && (vs.size() <= 14 || validVariant(vs[14])) && (vs.size() <= 15 || validVariant(vs[15]))
+        && (vs.size() <= 16 || validVariant(vs[16])) && (vs.size() <= 17 || validVariant(vs[17]))
+        && (vs.size() <= 18 || validVariant(vs[18])) && (vs.size() <= 19 || validVariant(vs[19]))
+        && (vs.size() <= 20 || validVariant(vs[20])) && (vs.size() <= 21 || validVariant(vs[21]))
+        && (vs.size() <= 22 || validVariant(vs[22])) && (vs.size() <= 23 || validVariant(vs[23]))
+        && (vs.size() <= 24 || validVariant(vs[24])) && (vs.size() <= 25 || validVariant(vs[25]))
+        && (vs.size() <= 26 || validVariant(vs[26])) && (vs.size() <= 27 || validVariant(vs[27]))
+        && (vs.size() <= 28 || validVariant(vs[28])) && (vs.size() <= 29 || validVariant(vs[29]));
     }
 
     // ---------- carts (owner only) ----------

@@ -85,3 +85,35 @@ Add extra negatives beyond the table: cart with 51 items (21), string over lengt
 - Any case failing a DENY expectation (data exposed or write allowed) is **S1** (`area-rules`); an ALLOW case failing is S2. Notify Bruno, who escalates S1 to Derek.
 - Re-run the whole suite after every change to `firestore.rules`; it is a Pass 2 gate item (G4). Coverage check: `firebase emulators:exec` plus `--debug` and the emulator's `/emulator/v1/projects/demo-69shop:ruleCoverage.html` report if needed.
 - Clean up: `rm -rf /tmp/rules-test /tmp/cache` when done.
+
+## 5. Added cases: hardening (Priya, PAYMENTS.md gaps 1, 2, 3, 6)
+NOT YET RUN: no Firestore emulator or firebase-tools was available offline when these were written (rules were only read through by hand). Run them with section 2, then record results in docs/reports. Extra fixtures needed: `products/pe1` = `{brandId:'x', category:'electronics', status:'draft', price:99900, mrp:99900, variants:[{sku:'e',stock:3}]}`, `products/pe2` = same but `status:'active', compliance:{verified:true}, gstRate:18` (admin-verified), and `valid` below = `{brandId:'x', name:'N', status:'draft', price:1000, mrp:1000, images:[], variants:[{sku:'a',stock:1}]}`.
+
+| # | Actor | Action | Expect |
+|---|---|---|---|
+| H1 | brandX | create product = valid + `compliance:{verified:true}` | DENY |
+| H2 | brandX | create product = valid + `gstRate:18` | DENY |
+| H3 | brandX | update px1 set `compliance:{verified:true}` | DENY |
+| H4 | brandX | update px1 set `gstRate:5` | DENY |
+| H5 | brandX | update pe2 set `compliance.verified:false` or change `gstRate` | DENY |
+| H6 | brandX | update pe1 set `status:'active'` | DENY |
+| H7 | brandX | create valid + `category:'electronics'`, `status:'active'` | DENY |
+| H8 | brandX | create valid + `category:'electronics'`, `status:'draft'` | ALLOW |
+| H9 | brandX | update px1 (non-electronics) set `category:'electronics'` keeping `active` | DENY |
+| H10 | brandX | update pe2 (already active electronics) change `price` only | ALLOW |
+| H11 | admin | update pe1 set `status:'active'` with `compliance` | ALLOW |
+| H12 | admin | update px1 set `compliance` and `gstRate` | ALLOW |
+| H13 | brandX | update px1 `price` only (compliance/gstRate untouched) | ALLOW |
+| H14 | brandX | create valid with `variants:[{sku:'a',stock:-1}]` | DENY |
+| H15 | brandX | variant `stock:1.5` | DENY |
+| H16 | brandX | variant with `stock` missing | DENY |
+| H17 | brandX | variant `sku:123` (number) or missing | DENY |
+| H18 | brandX | 30 variants all valid / 30th invalid | ALLOW / DENY |
+| H19 | brandX | valid variant with `stock:0` | ALLOW |
+| H20 | brandX | create valid + `condition:'refurbished'` | DENY |
+| H21 | brandX | create valid + `condition:'open-box'` | DENY |
+| H22 | brandX | create valid + `condition:'new'`, and with no `condition` | ALLOW |
+| H23 | brandX | update brands/x `city` only (no `story` in write; story already on doc) | ALLOW |
+| H24 | brandX | update brands/x `story` as number, or over 5000 chars | DENY |
+
+Note: an existing product that already has bad variants cannot be edited by its brand until fixed (update runs `validProduct` on the whole doc); admin is unaffected.
