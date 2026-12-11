@@ -157,7 +157,7 @@ function writePage(path, { title, description, robots, h1Count = 1, crumbs, ld: 
   return canonical;
 }
 
-const card = (p) => `<li><img src="${esc(p.images[0])}" alt="${esc(p.name)}" width="800" height="800" loading="lazy"><h3><a href="/p/${p.slug}/">${esc(p.name)}</a></h3><p class="price">Rs ${rs(p.price)}</p></li>`;
+const card = (p) => `<li><img src="${esc(p.images[0])}" alt="${esc(p.name)}" width="800" height="800" loading="lazy"><h3><a class="tap-link" href="/p/${p.slug}/">${esc(p.name)}</a></h3><p class="price">Rs ${rs(p.price)}</p></li>`;
 const lastmodOf = (arr) => arr.map((x) => x.updatedAt).filter(Boolean).sort().pop();
 const brandName = (p) => brandBySlug.get(p.brandSlug).name;
 const counts = { category: 0, brand: 0, product: 0, directory: 0 };
@@ -188,7 +188,7 @@ if (brands.length) {
     title: 'All Brands | 69Shop', description, crumbs: [{ name: 'Brands', url: '/brands/' }],
     ld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'All Brands', url: `${SITE}/brands/`, inLanguage: 'en-IN' }],
     ogImage: brands[0].heroImage, ogAlt: brands[0].name,
-    body: render(tpl('brands'), { count: brands.length, items: brands.map((b) => `<li><img src="${esc(b.logo)}" alt="${esc(b.name)} logo" width="400" height="400" loading="lazy"><h3><a href="/b/${b.slug}/">${esc(b.name)}</a></h3></li>`).join('\n') }),
+    body: render(tpl('brands'), { count: brands.length, items: brands.map((b) => `<li><img src="${esc(b.logo)}" alt="${esc(b.name)} logo" width="400" height="400" loading="lazy"><h3><a class="tap-link" href="/b/${b.slug}/">${esc(b.name)}</a></h3></li>`).join('\n') }),
   });
   pages.push({ url: '/brands/', lastmod: lastmodOf(brands) });
   counts.directory++;
@@ -237,7 +237,7 @@ for (const p of products) {
       image: p.images[0], imageAlt: p.name, brandSlug: b.slug, brandName: b.name, name: p.name, price: rs(p.price), description: p.description,
       mrpHtml: pct ? ` <s>Rs ${rs(p.mrp)}</s> <span class="badge">${pct}% off</span>` : '',
       stockHtml: inStock ? 'In stock' : 'Out of stock',
-      catLink: builtTops.includes(top) ? `<p><a href="/c/${top}/">More in ${esc(TOP[top].name)}</a></p>` : '',
+      catLink: builtTops.includes(top) ? `<p><a class="tap-link" href="/c/${top}/">More in ${esc(TOP[top].name)}</a></p>` : '',
     }),
   });
   pages.push({ url: `/p/${p.slug}/`, lastmod: p.updatedAt });

@@ -168,3 +168,11 @@ textarea.input { min-height: 6rem; }
   .nav-cart, .breadcrumb a, .site-footer li a { min-width: 2.75rem; justify-content: center; }
   legend a, .product__brand a, .label a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 }
+
+/* BUG-014 (Tess, 2026-12-09): standalone text links (back links, card titles, brand and category links).
+   Tap area grows to 44 px on phones / 24 px on desktop; negative margin keeps the line spacing close to before. */
+.tap-link { display: inline-flex; align-items: center; min-height: 1.5rem; }
+@media (max-width: 767px) {
+  .tap-link { min-height: 2.75rem; margin-block: -.5rem; }
+}
+.breadcrumb ol { align-items: center; }   /* keep the current crumb level with the taller links */
