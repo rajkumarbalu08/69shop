@@ -3,6 +3,9 @@
   var C = window.Shop69Cart;
   function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }
   var del = document.getElementById('co-delivery'), sum = document.getElementById('co-summary');
+  /* BUG-016: guard the form before any early return, so it never does a native submit (typed data must not reach the URL) */
+  var form0 = document.getElementById('co-form');
+  if (form0) form0.addEventListener('submit', function (e) { e.preventDefault(); });
   if (!C || !del || !sum) return;
 
   var lines = C.lines(), cat = C.catalog, inr = C.inr;
@@ -13,6 +16,7 @@
     var a = el('a', 'btn btn--secondary', 'Go to bag'); a.href = '/cart.html'; em.appendChild(a);
     del.appendChild(em);
     sum.appendChild(el('p', 'muted', 'No items.'));
+    if (form0) form0.addEventListener('submit', function () { var m = document.getElementById('co-form-msg'); if (m) m.textContent = 'Your bag is empty. Add something to the bag before entering an address.'; });
     return;
   }
 
