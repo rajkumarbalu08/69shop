@@ -293,8 +293,10 @@ if (existsSync(join(root, 'src/index.html'))) err('src/index.html must not exist
   h = h.replace('</head>', head + '</head>');
   writeFileSync(join(dist, 'index.html'), h);
   if (!sample && !PREVIEW && /<meta name="robots"[^>]*noindex/.test(h)) warn('home page (src/landing.html) still has noindex: remove it, and the "(sample)" title/description, before launch');
-  // landing.html is a design copy of the home page: point its canonical at / (same head as the home page) so it is not a duplicate
-  writeFileSync(join(dist, 'landing.html'), h);
+  // landing.html is a design copy of the home page: canonical + og:url point at / so it is not a duplicate,
+  // but the WebSite/SearchAction JSON-LD stays on the home page only (NAV-RULES rule 4, SEO-PLAN 3.2)
+  const copyHead = `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n`;
+  writeFileSync(join(dist, 'landing.html'), readFileSync(join(root, 'src/landing.html'), 'utf8').replace('</head>', copyHead + '</head>'));
 }
 if (errors.length) fail();
 
