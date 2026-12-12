@@ -7,9 +7,13 @@
     s3: { brand: 'Sample Brand 02', name: 'Sample Product 03', price: 650, mrp: 800 },
     s4: { brand: 'Sample Brand 03', name: 'Sample Product 04', price: 2200, mrp: 2500 }
   };
-  var mem = [];
+  var mem = [], MAX_QTY = 10; /* BUG-017: qty must be a whole number 1..MAX_QTY (same cap as the stepper and nav.js) */
   function load() {
-    try { var v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(function (l) { return l && CATALOG[l.id] && l.qty > 0; }) : []; }
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || '[]');
+      return Array.isArray(v) ? v.filter(function (l) { return l && CATALOG[l.id] && Number.isInteger(l.qty) && l.qty > 0; })
+        .map(function (l) { return { id: l.id, size: typeof l.size === 'string' ? l.size : '', qty: Math.min(MAX_QTY, l.qty) }; }) : [];
+    }
     catch (e) { return mem; }
   }
   function save(lines) { mem = lines; try { localStorage.setItem(KEY, JSON.stringify(lines)); } catch (e) {} paint(); }
@@ -18,7 +22,7 @@
   function paint() { var n = count(); document.querySelectorAll('.nav-cart__n').forEach(function (el) { el.textContent = n; el.setAttribute('data-n', n); }); }
   function add(id, size, qty) {
     var lines = load(), hit = lines.filter(function (l) { return l.id === id && l.size === size; })[0];
-    if (hit) hit.qty = Math.min(10, hit.qty + (qty || 1)); else lines.push({ id: id, size: size || '', qty: qty || 1 });
+    if (hit) hit.qty = Math.min(MAX_QTY, hit.qty + (qty || 1)); else lines.push({ id: id, size: size || '', qty: Math.min(MAX_QTY, qty || 1) });
     save(lines);
   }
   /* one totals rule for bag and checkout (SAMPLE: flat fee and threshold are placeholders, see docs/PAYMENTS.md) */
@@ -62,7 +66,7 @@
         var dec = el('button', null, '−'), inc = el('button', null, '+'), q = el('output', null, l.qty);
         dec.type = inc.type = 'button'; dec.setAttribute('aria-label', 'Decrease quantity'); inc.setAttribute('aria-label', 'Increase quantity');
         q.style.cssText = 'width:3rem;display:flex;align-items:center;justify-content:center;border-inline:1px solid var(--rule);font-variant-numeric:tabular-nums';
-        dec.disabled = l.qty <= 1; inc.disabled = l.qty >= 10;
+        dec.disabled = l.qty <= 1; inc.disabled = l.qty >= MAX_QTY;
         dec.addEventListener('click', function () { change(i, -1, p.name); }); inc.addEventListener('click', function () { change(i, 1, p.name); });
         st.appendChild(dec); st.appendChild(q); st.appendChild(inc); foot.appendChild(st);
         var rm = el('button', 'btn btn--text', 'Remove'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove ' + p.name); rm.addEventListener('click', function () { remove(i, p.name); });
@@ -81,7 +85,7 @@
     if (live && root._msg) { live.textContent = root._msg; root._msg = ''; }
   }
   function say(m) { root._msg = m; }
-  function change(i, d, name) { var lines = load(); if (!lines[i]) return; lines[i].qty = Math.max(1, Math.min(10, lines[i].qty + d)); say(name + ' quantity ' + lines[i].qty); save(lines); render(); }
+  function change(i, d, name) { var lines = load(); if (!lines[i]) return; lines[i].qty = Math.max(1, Math.min(MAX_QTY, lines[i].qty + d)); say(name + ' quantity ' + lines[i].qty); save(lines); render(); }
   function remove(i, name) { var lines = load(); lines.splice(i, 1); say(name + ' removed'); save(lines); render(); }
   if (root) {
     if (!load().length && location.search.indexOf('demo') > -1) { add('s1', 'M', 1); add('s2', 'L', 2); add('s3', 'One size', 1); }

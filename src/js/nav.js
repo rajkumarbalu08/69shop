@@ -14,7 +14,7 @@
   function bagCount() {
     try {
       var v = JSON.parse(localStorage.getItem('shop69.cart.v1') || '[]');
-      return Array.isArray(v) ? v.reduce(function (a, l) { return a + (l && Number.isInteger(l.qty) && l.qty > 0 ? l.qty : 0); }, 0) : 0;   /* whole positive integers only */
+      return Array.isArray(v) ? v.reduce(function (a, l) { return a + (l && Number.isInteger(l.qty) && l.qty > 0 ? Math.min(10, l.qty) : 0); }, 0) : 0;   /* whole numbers 1..10, same cap as cart.js */
     } catch (e) { return 0; }
   }
   function paintBag() { var n = bagCount(); $$('[data-bag-count]').forEach(function (el) { el.textContent = n > 99 ? '99+' : n; el.setAttribute('data-n', n); }); }
